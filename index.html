@@ -1,1943 +1,804 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
-<meta name="description" content="MeowBot — בוט וואטסאפ מלא שרץ בתוך אפליקציית אנדרואיד אחת. 104 פקודות, בלי שרת, בלי מחשב, בלי מנוי. חינמי לתמיד." />
-<link rel="icon" href="data:," />
-<title>MeowBot — בוט וואטסאפ בתוך הטלפון שלך</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-<style>
-  /* ============ MeowBot experience — design tokens ============ */
-  :root{
-    color-scheme: light dark;
-    --blue:#0071e3;
-    --blue-hover:#0077ed;
-    --green:#34c759;
-    --green-deep:#248a3d;
-    --wa:#25d366;
-    --night:#060807;
-    --night-2:#0a0e0b;
-    --frame:#1d1d1f;
-  }
-  @media (prefers-color-scheme: light){
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="MeowBot 1.29.0 — בוט וואטסאפ לאנדרואיד עם 108 פקודות, שישה מסכי שליטה, מדיה, AI עם המפתח שלכם, הגנות קבוצה, טריגרים, שידורים ותזכורות. המנוע והסשן נשארים במכשיר.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <link rel="icon" href="data:,">
+  <title>MeowBot 1.29.0 — בוט וואטסאפ בשליטתך</title>
+  <style>
     :root{
-      --bg:#fbfbfd; --bg2:#f5f5f7; --tile:#ffffff;
-      --ink:#1d1d1f; --secondary:#6e6e73; --tertiary:#86868b;
-      --hairline:#d2d2d7; --hairline-soft:rgba(0,0,0,.08);
-      --seg-bg:#e8e8ed; --seg-on:#ffffff; --chip:#f5f5f7; --link:#0066cc;
+      --paper:#f4efe3;
+      --paper-2:#ece4d2;
+      --ink:#151814;
+      --muted:#555b52;
+      --forest:#14532d;
+      --forest-2:#0d3d20;
+      --sage:#dfe8d6;
+      --sage-2:#cbdcc0;
+      --line:#c9c0aa;
+      --amber:#92400e;
+      --amber-bg:#f7e7c9;
+      --graphite:#171a17;
+      --graphite-2:#222722;
+      --ivory:#f7f3e8;
+      --sage-text:#b9c8b2;
+      --mint:#8fd0a5;
+      --radius:24px;
+      --shadow:0 28px 70px rgba(21,24,20,.18);
     }
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#000000; --bg2:#161617; --tile:#1d1d1f;
-      --ink:#f5f5f7; --secondary:#a1a1a6; --tertiary:#86868b;
-      --hairline:#424245; --hairline-soft:rgba(255,255,255,.14);
-      --seg-bg:#2c2c2e; --seg-on:#636366; --chip:#1d1d1f; --link:#2997ff;
-      --green-deep:#30d158;
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      background:var(--paper);
+      color:var(--ink);
+      font-family:"Heebo","Assistant","Segoe UI",Arial,sans-serif;
+      font-size:18px;
+      line-height:1.65;
+      overflow-x:hidden;
     }
-  }
-  *{ box-sizing:border-box; }
-  html{ scroll-behavior:smooth; }
-  body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font-family:"Heebo",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
-    font-size:17px; line-height:1.47; letter-spacing:-.01em;
-    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
-    overflow-x:hidden;
-  }
-  h1,h2,h3,p,ul,ol,figure{ margin:0; }
-  ul,ol{ padding:0; list-style:none; }
-  a{ color:inherit; }
-  img{ display:block; max-width:100%; }
-  section{ scroll-margin-top:104px; }
-  .wrap{ width:min(1024px,100% - 44px); margin-inline:auto; }
-  .wrap-wide{ width:min(1200px,100% - 44px); margin-inline:auto; }
-  ::selection{ background:var(--blue); color:#fff; }
-  :focus-visible{ outline:2px solid var(--blue); outline-offset:3px; border-radius:4px; }
-  .display{ font-weight:800; letter-spacing:-.025em; line-height:1.08; }
-  .link{ color:var(--link); text-decoration:none; font-weight:500; }
-  .link:hover{ text-decoration:underline; }
-  .link::after{ content:" ‹"; font-weight:600; }
-
-  /* ---------- buttons ---------- */
-  .btn{
-    display:inline-flex; align-items:center; justify-content:center; gap:8px;
-    min-height:44px; font-family:inherit; font-weight:600; font-size:17px; line-height:1.2;
-    text-decoration:none; border:0; cursor:pointer;
-    padding:12px 24px; border-radius:980px;
-    transition:background .2s ease, transform .15s ease;
-  }
-  .btn svg{ width:18px; height:18px; flex:none; }
-  .btn-blue{ background:var(--blue); color:#fff; }
-  .btn-blue:hover{ background:var(--blue-hover); }
-  .btn-blue:active{ transform:scale(.98); }
-  .btn-white{ background:#fff; color:#0a0f0c; }
-  .btn-white:hover{ background:#e9f5ec; }
-  .btn-white:active{ transform:scale(.98); }
-  .btn-small{ min-height:32px; padding:6px 14px; font-size:13px; }
-
-  /* ---------- chrome: dark glass nav over the whole experience ---------- */
-  .globalnav{
-    position:sticky; top:0; z-index:60;
-    background:rgba(6,8,7,.78); color:#f5f5f7;
-    -webkit-backdrop-filter:saturate(160%) blur(20px);
-    backdrop-filter:saturate(160%) blur(20px);
-    border-bottom:1px solid rgba(255,255,255,.1);
-  }
-  .globalnav-in{ display:flex; align-items:center; gap:34px; height:48px; font-size:13px; font-weight:500; color:#a1a1a6; }
-  .globalnav .brand{ color:#f5f5f7; font-weight:700; font-size:14px; text-decoration:none; display:flex; align-items:center; gap:7px; }
-  .globalnav .brand .dot{ width:8px; height:8px; border-radius:50%; background:var(--wa); }
-  .globalnav nav{ display:flex; gap:30px; margin-inline-start:auto; align-items:center; }
-  .globalnav nav a{ text-decoration:none; }
-  .globalnav nav a:hover{ color:#f5f5f7; }
-  @media (max-width:720px){ .globalnav nav a:not(:last-child){ display:none; } }
-  .prodnav{ border-top:1px solid rgba(255,255,255,.06); }
-  .prodnav-in{ display:flex; align-items:center; gap:22px; padding-block:10px; }
-  .prodnav .pname{ font-size:20px; font-weight:800; letter-spacing:-.02em; color:#f5f5f7; line-height:1.15; }
-  .prodnav .pname small{ display:block; font-size:12px; font-weight:500; color:#a1a1a6; letter-spacing:0; }
-  .prodnav .btn{ margin-inline-start:auto; }
-
-  /* ================= HERO — cinematic entrance ================= */
-  .hero{
-    position:relative; overflow:hidden; color:#f5f5f7;
-    background:
-      radial-gradient(1100px 520px at 78% -8%, rgba(37,211,102,.16), transparent 62%),
-      radial-gradient(800px 480px at 8% 30%, rgba(0,113,227,.10), transparent 60%),
-      linear-gradient(180deg,#080b09 0%, #050605 78%);
-    padding:84px 0 0;
-  }
-  .hero .eyebrow{
-    display:inline-flex; align-items:center; gap:9px;
-    font-size:14px; font-weight:700; color:#b8f5cd;
-    border:1px solid rgba(37,211,102,.35); border-radius:980px; padding:6px 15px;
-    background:rgba(37,211,102,.08);
-  }
-  .hero .eyebrow .pulse{ width:7px; height:7px; border-radius:50%; background:var(--wa); animation:pulse 2.4s infinite; }
-  @keyframes pulse{
-    0%{ box-shadow:0 0 0 0 rgba(37,211,102,.45); }
-    70%{ box-shadow:0 0 0 7px transparent; }
-    100%{ box-shadow:0 0 0 0 transparent; }
-  }
-  .hero h1{
-    margin-top:26px;
-    font-size:clamp(54px,9.2vw,116px);
-    font-weight:900; letter-spacing:-.032em; line-height:1.02;
-  }
-  .hero h1 .line{ display:block; overflow:hidden; padding-bottom:.08em; margin-bottom:-.08em; }
-  .hero h1 .line-in{ display:block; will-change:transform; }
-  .hero h1 .grad{
-    background:linear-gradient(92deg,#25d366 10%,#7ee2ae 55%,#d8ffe9 100%);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-  }
-  .hero-sub{
-    margin-top:24px; max-width:620px;
-    font-size:clamp(18px,2.3vw,23px); line-height:1.55; font-weight:500; color:#a1a1a6; letter-spacing:-.011em;
-  }
-  .hero-sub strong{ color:#f5f5f7; font-weight:700; }
-  .hero-cta{ margin-top:32px; display:flex; gap:22px; align-items:center; flex-wrap:wrap; font-size:17px; }
-  .hero-cta .link{ color:#2997ff; }
-  .hero .avail{ margin-top:18px; font-size:13.5px; color:#86868b; font-weight:500; display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
-  .hero .avail b{ color:#d8ffe9; font-weight:700; }
-
-  .hero-stage{ position:relative; margin-top:70px; display:flex; justify-content:center; }
-  .hero-stage::before{
-    content:""; position:absolute; left:50%; bottom:-46px; transform:translateX(-50%);
-    width:min(880px,92vw); height:190px; border-radius:50%;
-    background:radial-gradient(closest-side, rgba(37,211,102,.20), transparent 72%);
-    filter:blur(6px); pointer-events:none;
-  }
-  .ph-main{ position:relative; z-index:3; }
-  .phone{
-    position:relative; width:min(330px,84vw);
-    border:11px solid #26282a; border-radius:48px; overflow:hidden;
-    background:#0a0f1f;
-    box-shadow:0 40px 80px rgba(0,0,0,.55), 0 6px 18px rgba(0,0,0,.4);
-  }
-  .phone img{ width:100%; height:auto; }
-  .ph-side{ position:absolute; top:50%; z-index:1; width:248px; pointer-events:none; }
-  .ph-a{ left:calc(50% - 428px); transform:translateY(-47%) rotate(6deg); }
-  .ph-b{ right:calc(50% - 428px); transform:translateY(-47%) rotate(-6deg); }
-  .phone-side{
-    aspect-ratio:1080/2202;
-    border:10px solid #1c1e20; border-radius:44px; overflow:hidden; background:#0a0f1f;
-    box-shadow:0 30px 60px rgba(0,0,0,.5);
-    filter:saturate(.92) brightness(.82);
-  }
-  .phone-side img{ width:100%; height:100%; object-fit:cover; }
-  @media (max-width:1090px){ .ph-side{ display:none; } }
-  .float-chip{
-    position:absolute; z-index:5;
-    display:flex; align-items:center; gap:9px;
-    background:#101613; border:1px solid rgba(255,255,255,.15); color:#eafff2;
-    border-radius:14px; padding:10px 15px;
-    font-size:13.5px; font-weight:700; white-space:nowrap;
-    box-shadow:0 18px 40px rgba(0,0,0,.45);
-  }
-  .float-chip small{ display:block; font-size:11.5px; font-weight:600; color:#9fb3a6; }
-  .float-chip .ci{ width:30px; height:30px; border-radius:9px; flex:none; display:grid; place-items:center; background:rgba(37,211,102,.16); color:var(--wa); }
-  .float-chip .ci svg{ width:17px; height:17px; }
-  .chip-1{ top:9%; inset-inline-start:2%; }
-  .chip-2{ top:38%; inset-inline-end:0%; }
-  .chip-3{ bottom:16%; inset-inline-start:5%; }
-  @media (max-width:900px){ .float-chip{ display:none; } }
-  .hero-caption{
-    position:relative; z-index:4; margin-top:30px; text-align:center;
-    font-size:14px; color:#86868b; font-weight:500;
-    display:flex; align-items:center; justify-content:center; gap:8px;
-  }
-  .hero-caption .pulse{ width:8px; height:8px; border-radius:50%; background:var(--wa); flex:none; animation:pulse 2.4s infinite; }
-  .hstats{ margin-top:56px; border-top:1px solid rgba(255,255,255,.12); position:relative; z-index:4; }
-  .hstats-in{ display:grid; grid-template-columns:repeat(4,1fr); padding:42px 0 54px; text-align:center; }
-  .hstats .stat + .stat{ border-inline-start:1px solid rgba(255,255,255,.09); }
-  .hstats .num{ font-size:clamp(36px,4.4vw,54px); font-weight:800; letter-spacing:-.024em; line-height:1.05; color:#f5f5f7; }
-  .hstats .num em{ font-style:normal; color:var(--wa); }
-  .hstats p{ margin-top:8px; font-size:14px; line-height:1.45; color:#a1a1a6; font-weight:500; max-width:19em; margin-inline:auto; padding:0 14px; }
-  @media (max-width:820px){ .hstats-in{ grid-template-columns:1fr 1fr; row-gap:34px; } .hstats .stat:nth-child(3){ border-inline-start:0; } }
-
-  /* ---------- command ticker ---------- */
-  .ticker{
-    background:#0b3d2e; color:#d8ffe9; direction:ltr; overflow:hidden;
-    border-block:1px solid rgba(37,211,102,.25);
-    padding:13px 0;
-  }
-  .ticker-track{ display:flex; gap:44px; width:max-content; animation:tick 36s linear infinite; }
-  .ticker:hover .ticker-track{ animation-play-state:paused; }
-  .ticker-track span{ font-size:15px; font-weight:700; white-space:nowrap; display:flex; align-items:center; gap:44px; }
-  .ticker-track span::after{ content:""; width:6px; height:6px; border-radius:50%; background:var(--wa); opacity:.7; flex:none; }
-  .ticker-track b{ color:#fff; font-weight:800; }
-  @keyframes tick{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
-
-  /* ================= FEATURE SCENES — six systems, six compositions ================= */
-  .caps-head{ padding:110px 0 8px; background:var(--night); color:#f5f5f7; }
-  .caps-head .eyebrow{ font-size:15px; font-weight:800; color:var(--wa); letter-spacing:.02em; }
-  .caps-head h2{ font-size:clamp(38px,5.6vw,64px); margin-top:10px; }
-  .caps-head p{ margin-top:18px; font-size:19px; line-height:1.6; color:#a1a1a6; font-weight:500; max-width:34em; }
-  .feat{
-    --acc:#25d366;
-    position:relative; overflow:hidden; color:#f5f5f7;
-    background:
-      radial-gradient(760px 420px at var(--gx,88%) 18%, var(--glow,rgba(37,211,102,.13)), transparent 65%),
-      linear-gradient(180deg,var(--night-2),var(--night));
-    padding:104px 0;
-    border-top:1px solid rgba(255,255,255,.06);
-  }
-  .feat.flip{ --gx:12%; }
-  .feat-num{
-    position:absolute; top:26px; inset-inline-end:-14px; z-index:0;
-    font-size:clamp(150px,20vw,264px); font-weight:900; letter-spacing:-.04em; line-height:.8;
-    color:transparent; -webkit-text-stroke:1.5px rgba(255,255,255,.10);
-    pointer-events:none; user-select:none;
-  }
-  .feat-grid{ position:relative; z-index:1; display:grid; grid-template-columns:1.02fr .98fr; gap:72px; align-items:center; }
-  .feat.flip .feat-visual{ order:-1; }
-  .feat-tag{ display:inline-flex; align-items:center; gap:10px; font-size:13.5px; font-weight:800; color:var(--acc); }
-  .feat-tag::before{ content:""; width:26px; height:2px; background:var(--acc); }
-  .feat-copy h3{ font-size:clamp(31px,4.2vw,48px); font-weight:800; letter-spacing:-.024em; line-height:1.14; margin-top:16px; }
-  .feat-copy > p{ margin-top:18px; font-size:17.5px; line-height:1.68; color:#b9beb9; font-weight:500; max-width:32em; }
-  .feat-copy > p strong{ color:#fff; }
-  .cmd-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:24px; }
-  .cmd-chips li{
-    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:980px;
-    padding:6px 14px; font-weight:700; font-size:13.5px; color:#e8ede8;
-  }
-  .cmd-chips li b{ color:var(--acc); font-weight:800; }
-  .feat-visual{
-    background:rgba(255,255,255,.035);
-    border:1px solid rgba(255,255,255,.09);
-    border-radius:26px; padding:28px;
-    box-shadow:0 30px 60px rgba(0,0,0,.35);
-  }
-  .fv-note{ margin-top:16px; font-size:13.5px; font-weight:600; color:#9fb3a6; text-align:center; }
-  /* scene 01 — media */
-  .fv-link{
-    direction:ltr; text-align:left; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-    font-size:13.5px; color:#ffd9a8; background:rgba(255,159,10,.10);
-    border:1px solid rgba(255,159,10,.3); border-radius:12px; padding:11px 14px;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  }
-  .fv-arrow{ display:flex; justify-content:center; padding:10px 0; color:var(--acc); }
-  .fv-arrow svg{ width:20px; height:20px; }
-  .fv-audio{
-    display:flex; align-items:center; gap:12px;
-    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1);
-    border-radius:14px; padding:12px 14px;
-  }
-  .fv-play{ width:42px; height:42px; border-radius:50%; flex:none; background:var(--acc); color:#08130c; display:grid; place-items:center; }
-  .fv-play svg{ width:16px; height:16px; }
-  .fv-wave{ display:flex; align-items:center; gap:2.5px; flex:1; height:30px; }
-  .fv-wave i{ width:3px; border-radius:2px; background:#cfd8cf; opacity:.75; height:var(--h,12px); }
-  .fv-dur{ font-size:12.5px; font-weight:700; color:#9fb3a6; font-variant-numeric:tabular-nums; }
-  .fv-prog{ margin-top:16px; height:6px; border-radius:4px; background:rgba(255,255,255,.1); overflow:hidden; }
-  .fv-prog span{ display:block; height:100%; width:100%; border-radius:4px; background:var(--acc); }
-  .fv-prog-cap{ display:flex; justify-content:space-between; margin-top:8px; font-size:12.5px; font-weight:700; color:#9fb3a6; }
-  /* scene 02 — AI chat */
-  .fv-bub{ max-width:88%; padding:11px 14px; border-radius:14px; font-size:14.5px; line-height:1.55; font-weight:500; }
-  .fv-bub + .fv-bub{ margin-top:10px; }
-  .fv-bub.me{ background:#0e5c36; color:#eafff2; margin-inline-start:auto; border-start-end-radius:4px; font-weight:600; }
-  .fv-bub.bot{ background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.09); color:#eef3ee; border-start-start-radius:4px; }
-  .fv-typing{ display:flex; align-items:center; gap:6px; margin-top:14px; font-size:12.5px; font-weight:700; color:#9fb3a6; }
-  .fv-typing i{ width:6px; height:6px; border-radius:50%; background:var(--acc); animation:blink 1s infinite; }
-  .fv-typing i:nth-child(2){ animation-delay:.18s; }
-  .fv-typing i:nth-child(3){ animation-delay:.36s; }
-  @keyframes blink{ 0%,100%{ opacity:.3; } 50%{ opacity:1; } }
-  /* scene 03 — protections */
-  .fv-guard-row{
-    display:flex; align-items:center; gap:12px; padding:13px 2px;
-    border-bottom:1px solid rgba(255,255,255,.07); font-size:15.5px; font-weight:600;
-  }
-  .fv-guard-row:last-child{ border-bottom:0; }
-  .fv-guard-row .gi{ width:34px; height:34px; border-radius:10px; flex:none; display:grid; place-items:center; background:rgba(255,255,255,.06); color:var(--acc); }
-  .fv-guard-row .gi svg{ width:18px; height:18px; }
-  .fv-guard-row .gs{ flex:1; }
-  .fv-guard-row .gs small{ display:block; font-size:12.5px; color:#9fb3a6; font-weight:600; margin-top:1px; }
-  .pill{ font-size:12px; font-weight:800; border-radius:980px; padding:4px 11px; flex:none; }
-  .pill.on{ background:rgba(48,209,88,.16); color:#5be584; border:1px solid rgba(48,209,88,.35); }
-  .pill.off{ background:rgba(255,255,255,.05); color:#86868b; border:1px solid rgba(255,255,255,.12); }
-  .pill.val{ background:rgba(255,255,255,.06); color:#e8ede8; border:1px solid rgba(255,255,255,.14); }
-  /* scene 04 — triggers */
-  .fv-flow{ display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid rgba(255,255,255,.07); }
-  .fv-flow:last-of-type{ border-bottom:0; }
-  .fv-word{
-    flex:none; background:rgba(255,214,10,.13); border:1px solid rgba(255,214,10,.4); color:#ffe97a;
-    font-weight:800; font-size:14px; border-radius:10px; padding:7px 13px; min-width:86px; text-align:center;
-  }
-  .fv-arr{ color:var(--acc); flex:none; display:grid; place-items:center; }
-  .fv-arr svg{ width:18px; height:18px; transform:scaleX(-1); }
-  .fv-resp{ font-size:14.5px; font-weight:600; color:#dfe7df; line-height:1.5; }
-  /* scene 05 — broadcasts timeline */
-  .fv-tl{ position:relative; padding-inline-start:8px; }
-  .fv-tl-row{ display:flex; gap:16px; padding:11px 0; position:relative; }
-  .fv-tl-row::before{
-    content:""; position:absolute; inset-inline-start:52px; top:0; bottom:0; width:2px;
-    background:rgba(255,255,255,.1);
-  }
-  .fv-tl-row:first-child::before{ top:50%; }
-  .fv-tl-row:last-child::before{ bottom:50%; }
-  .fv-time{ width:44px; flex:none; font-weight:800; font-size:14.5px; color:var(--acc); font-variant-numeric:tabular-nums; direction:ltr; text-align:end; padding-top:2px; }
-  .fv-dot{ width:11px; height:11px; border-radius:50%; background:var(--acc); flex:none; margin-top:6px; position:relative; z-index:1; box-shadow:0 0 0 4px rgba(255,55,95,.15); }
-  .fv-tl-txt b{ display:block; font-size:15.5px; font-weight:700; }
-  .fv-tl-txt span{ font-size:13.5px; color:#9fb3a6; font-weight:600; }
-  /* scene 06 — profiles */
-  .fv-prof{ display:flex; align-items:center; gap:14px; padding:14px 2px; border-bottom:1px solid rgba(255,255,255,.07); }
-  .fv-prof:last-child{ border-bottom:0; }
-  .fv-ava{ width:44px; height:44px; border-radius:50%; flex:none; display:grid; place-items:center; font-weight:800; font-size:17px; color:#08130c; }
-  .fv-prof .pn{ flex:1; font-weight:700; font-size:16px; }
-  .fv-prof .pn small{ display:block; font-size:12.5px; color:#9fb3a6; font-weight:600; margin-top:1px; }
-  .fv-prof .dotlive{ width:9px; height:9px; border-radius:50%; background:var(--wa); flex:none; }
-  .fv-prof .dotlive.off{ background:#48484a; }
-  @media (max-width:900px){
-    .feat{ padding:76px 0; }
-    .feat-grid{ grid-template-columns:1fr; gap:40px; }
-    .feat.flip .feat-visual{ order:0; }
-    .feat-num{ font-size:130px; top:8px; }
-  }
-</style>
-<style>
-  /* ---------- generic section heads (light sections) ---------- */
-  section{ padding:110px 0; }
-  .sec-head{ text-align:center; max-width:780px; margin-inline:auto; }
-  .sec-head .eyebrow{ font-size:17px; font-weight:800; color:var(--green-deep); }
-  .sec-head h2{ font-size:clamp(34px,5vw,56px); margin-top:8px; }
-  .sec-head p{ margin-top:18px; font-size:19px; line-height:1.55; color:var(--secondary); font-weight:500; letter-spacing:-.011em; }
-  .sec-dark{ background:#000; color:#f5f5f7; }
-  .sec-gray{ background:var(--bg2); }
-
-  /* ---------- demo copy + chips ---------- */
-  .demo-grid{ display:grid; grid-template-columns:.92fr 1.08fr; gap:64px; align-items:center; }
-  .demo-copy{ text-align:start; }
-  .demo-copy .eyebrow{ font-size:17px; font-weight:800; color:#30d158; }
-  .demo-copy h2{ font-size:clamp(34px,4.6vw,54px); margin-top:8px; }
-  .demo-copy p{ margin-top:18px; color:#a1a1a6; font-size:18px; line-height:1.6; font-weight:500; max-width:30em; }
-  .demo-copy p strong{ color:#f5f5f7; }
-  .demo-copy p.fine{ font-size:14.5px; color:#86868b; }
-  .try-chips{ display:flex; flex-wrap:wrap; gap:9px; margin-top:28px; }
-  .try-chips button{
-    font-family:inherit; font-weight:600; font-size:14.5px; cursor:pointer; min-height:44px;
-    background:rgba(255,255,255,.1); color:#f5f5f7;
-    border:1px solid rgba(255,255,255,.16); border-radius:980px; padding:9px 18px;
-    transition:background .15s ease;
-  }
-  .try-chips button:hover{ background:rgba(255,255,255,.18); }
-  @media (max-width:940px){ .demo-grid{ grid-template-columns:1fr; gap:44px; } }
-
-  /* ---------- gallery — segmented control ---------- */
-  .screen-tabs{
-    display:flex; gap:2px; flex-wrap:wrap; justify-content:center;
-    background:var(--seg-bg); border-radius:12px; padding:2px;
-    width:fit-content; max-width:100%; margin:52px auto 0;
-  }
-  .screen-tab{
-    font-family:inherit; cursor:pointer; min-height:36px;
-    background:none; border:0; border-radius:9px;
-    padding:7px 20px; color:var(--secondary);
-    font-size:14px; font-weight:600; letter-spacing:-.01em;
-    transition:background .2s ease, color .2s ease;
-  }
-  .screen-tab .n{ display:none; }
-  .screen-tab:hover{ color:var(--ink); }
-  .screen-tab.active{ background:var(--seg-on); color:var(--ink); box-shadow:0 3px 8px rgba(0,0,0,.12), 0 0 1px rgba(0,0,0,.08); }
-  .screen-stage{ margin-top:52px; display:flex; flex-direction:column; align-items:center; text-align:center; }
-  .screen-phone{
-    position:relative; width:min(300px,80vw);
-    border:10px solid var(--frame); border-radius:44px; overflow:hidden;
-    background:#0a0f1f; box-shadow:0 24px 48px rgba(0,0,0,.2), 0 4px 12px rgba(0,0,0,.1);
-  }
-  .screen-phone img{ width:100%; height:auto; }
-  .screen-cap{ margin-top:34px; max-width:560px; }
-  .screen-cap h3{ font-size:26px; font-weight:700; letter-spacing:-.019em; line-height:1.25; }
-  .screen-cap p{ margin-top:10px; color:var(--secondary); font-size:17px; line-height:1.6; font-weight:500; }
-  .gallery-hint{ margin-top:20px; font-size:14px; color:var(--tertiary); font-weight:500; display:inline-flex; align-items:center; gap:8px; }
-  .gallery-hint .pulse{ width:8px; height:8px; border-radius:50%; background:var(--green); flex:none; animation:pulse 2.4s infinite; }
-
-  /* ---------- gallery — vertical scrolling phone ---------- */
-  .phone, .screen-phone{ aspect-ratio:9/19.5; }
-  .phone-scroll{ position:relative; height:100%; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; -ms-overflow-style:none; }
-  .phone-scroll::-webkit-scrollbar{ display:none; }
-  .phone-content{ position:relative; }
-  .phone-scroll .shot{ width:100%; height:auto; display:block; }
-  .gal-phone{ touch-action:pan-x pan-y; }
-  .shot-view{ height:100%; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; -ms-overflow-style:none; }
-  .shot-view::-webkit-scrollbar{ display:none; }
-  .shot-view img{ width:100%; height:auto; display:block; }
-  img.shot.fading{ opacity:0; }
-  .gal-arrow{ position:absolute; z-index:6; width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.22); background:rgba(8,12,26,.55); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:background .2s ease, transform .15s ease; }
-  .gal-arrow:hover{ background:rgba(8,12,26,.85); }
-  .gal-arrow:active{ transform:scale(.9); }
-  .gal-arrow svg{ width:20px; height:20px; }
-  .gal-up{ top:10px; inset-inline-end:10px; }
-  .gal-down{ bottom:10px; inset-inline-end:10px; }
-  .stage-phone img{ height:100% !important; object-fit:cover; object-position:top; }
-  @media (max-width:560px){ .gal-arrow{ width:36px; height:36px; } }
-
-  /* ---------- install ---------- */
-  .steps{ display:grid; grid-template-columns:repeat(4,1fr); gap:36px; margin-top:60px; text-align:start; }
-  .step{ border-top:1px solid var(--hairline); padding-top:22px; }
-  .step .sn{ font-size:40px; font-weight:800; letter-spacing:-.022em; color:var(--blue); line-height:1; }
-  .step h3{ font-size:18px; font-weight:700; letter-spacing:-.014em; margin-top:14px; line-height:1.3; }
-  .step p{ margin-top:8px; font-size:15px; font-weight:500; line-height:1.6; color:var(--secondary); }
-  .install-cta{ margin-top:56px; text-align:center; }
-  @media (max-width:900px){ .steps{ grid-template-columns:1fr 1fr; } }
-  @media (max-width:520px){ .steps{ grid-template-columns:1fr; } }
-
-  /* ---------- note + final ---------- */
-  .note{
-    background:var(--bg2); border-radius:18px;
-    padding:30px 32px; display:grid; grid-template-columns:auto 1fr; gap:20px; align-items:start; text-align:start;
-  }
-  .note .ic{ width:44px; height:44px; border-radius:50%; flex:none; background:var(--tile); color:#b64400; display:grid; place-items:center; }
-  @media (prefers-color-scheme: dark){ .note .ic{ color:#f56300; } }
-  .note .ic svg{ width:21px; height:21px; }
-  .note h3{ font-size:19px; font-weight:700; letter-spacing:-.014em; }
-  .note p{ margin-top:7px; color:var(--secondary); line-height:1.65; font-size:15.5px; font-weight:500; max-width:62em; }
-  .note p strong{ color:var(--ink); }
-  .final{ text-align:center; padding:30px 0 10px; }
-  .final h2{ font-size:clamp(38px,6vw,72px); }
-  .final p{ margin:18px auto 0; color:var(--secondary); font-size:20px; font-weight:500; max-width:30em; line-height:1.5; }
-  .final .hero-cta{ margin-top:30px; justify-content:center; }
-  .final-links{ margin-top:28px; display:flex; gap:28px; justify-content:center; flex-wrap:wrap; font-size:15px; }
-
-  /* ---------- footer ---------- */
-  footer{ background:var(--bg2); margin-top:110px; }
-  .foot-in{ padding:22px 0 30px; color:var(--tertiary); font-size:12.5px; line-height:1.6; font-weight:500; }
-  .foot-note{ padding-bottom:16px; border-bottom:1px solid var(--hairline); }
-  .foot-row{ display:flex; flex-wrap:wrap; gap:10px 24px; align-items:center; padding-top:16px; }
-  .foot-row nav{ display:flex; gap:0; margin-inline-start:auto; flex-wrap:wrap; }
-  .foot-row nav a{ text-decoration:none; color:var(--secondary); padding:0 10px; border-inline-end:1px solid var(--hairline); }
-  .foot-row nav a:last-child{ border-inline-end:0; }
-  .foot-row nav a:hover{ text-decoration:underline; color:var(--ink); }
-  .foot-row a{ color:var(--secondary); }
-
-  /* ================= interactive phone (hero + gallery hotspots) ================= */
-  .hs{ position:absolute; z-index:5; }
-  .hs button{
-    position:absolute; background:rgba(52,199,89,0); border:0; cursor:pointer;
-    border-radius:10px; padding:0; min-width:28px; min-height:28px;
-    transition:background .15s ease, box-shadow .15s ease;
-  }
-  .hs button:hover, .hs button:focus-visible{
-    background:rgba(52,199,89,.2); box-shadow:inset 0 0 0 2px var(--green); outline:none;
-  }
-  .hs button .hs-tip{
-    position:absolute; bottom:calc(100% + 7px); left:50%; transform:translateX(-50%) translateY(3px);
-    background:var(--green-deep); color:#fff;
-    font-family:"Heebo",sans-serif; font-size:12.5px; font-weight:700; white-space:nowrap;
-    padding:4px 11px; border-radius:980px; opacity:0; pointer-events:none;
-    transition:opacity .15s ease, transform .15s ease;
-  }
-  .hs button:hover .hs-tip, .hs button:focus-visible .hs-tip{ opacity:1; transform:translateX(-50%) translateY(0); }
-  .hs button.current{ cursor:default; }
-  .hs-nav{ inset-inline:0; bottom:0; height:12%; }
-  .hs-quick{ inset-inline:0; top:0; height:100%; pointer-events:none; }
-  .hs-quick button{ pointer-events:auto; }
-  .nav-glow{
-    position:absolute; inset-inline:4%; bottom:1.2%; height:9.5%; z-index:4;
-    border:2px solid var(--green); border-radius:14px; pointer-events:none; opacity:0;
-  }
-  .untouched .nav-glow{ animation:navglow 2.4s ease-in-out infinite; }
-  @keyframes navglow{ 0%,100%{ opacity:0; } 50%{ opacity:.85; } }
-  .phone-toast{
-    position:absolute; bottom:14.5%; left:50%; transform:translateX(-50%) translateY(8px);
-    z-index:8; background:rgba(29,29,31,.92); color:#f5f5f7;
-    font-size:13.5px; font-weight:600; padding:8px 16px; border-radius:980px;
-    opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease;
-    white-space:nowrap; max-width:92%;
-  }
-  .phone-toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
-  .phone-fallback{
-    position:absolute; inset:0; z-index:1; display:none;
-    background:#0a0f1f; color:#eef3ff; padding:26px 20px 15%;
-    flex-direction:column; gap:14px; text-align:start;
-  }
-  .img-broken .phone-fallback{ display:flex; }
-  .img-broken img.shot{ display:none; }
-  .phone-fallback .fb-head{ display:flex; align-items:center; gap:11px; }
-  .phone-fallback .fb-logo{ width:42px; height:42px; border-radius:50%; background:var(--green); flex:none; display:grid; place-items:center; }
-  .phone-fallback .fb-logo svg{ width:26px; height:26px; }
-  .phone-fallback .fb-head b{ font-size:19px; display:block; line-height:1.2; }
-  .phone-fallback .fb-head span{ font-size:12.5px; color:#97a3ba; font-weight:600; }
-  .phone-fallback .fb-card{ background:#121a30; border:1px solid rgba(151,163,186,.22); border-radius:16px; padding:15px 16px; }
-  .phone-fallback .fb-card b{ font-size:16.5px; display:flex; align-items:center; gap:8px; }
-  .phone-fallback .fb-card b::before{ content:""; width:9px; height:9px; border-radius:50%; background:var(--green); }
-  .phone-fallback .fb-card p{ font-size:13.5px; color:#97a3ba; line-height:1.65; margin-top:6px; font-weight:600; }
-  .phone-fallback .fb-stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
-  .phone-fallback .fb-stats div{ background:#121a30; border:1px solid rgba(151,163,186,.22); border-radius:12px; padding:10px 4px; text-align:center; }
-  .phone-fallback .fb-stats b{ font-size:19px; display:block; }
-  .phone-fallback .fb-stats span{ font-size:11px; color:#97a3ba; font-weight:700; }
-  .phone-fallback .fb-note{ margin-top:auto; font-size:12px; color:#97a3ba; font-weight:600; text-align:center; }
-  .phone img.shot, .screen-phone img.shot{ transition:opacity .22s ease, transform .22s ease; }
-  img.shot.fading{ opacity:0; transform:translateX(-10px); }
-
-  /* ---------- sticky download bar — CTA presence throughout ---------- */
-  .dl-bar{
-    position:fixed; inset-inline:12px; bottom:12px; z-index:70;
-    display:flex; align-items:center; gap:12px;
-    background:rgba(16,20,17,.92); color:#f5f5f7;
-    -webkit-backdrop-filter:saturate(160%) blur(18px); backdrop-filter:saturate(160%) blur(18px);
-    border:1px solid rgba(255,255,255,.14); border-radius:18px;
-    padding:10px 10px 10px 16px;
-    box-shadow:0 18px 44px rgba(0,0,0,.4);
-    transform:translateY(calc(100% + 24px)); transition:transform .45s cubic-bezier(.2,.9,.3,1);
-  }
-  [dir="rtl"] .dl-bar{ padding:10px 16px 10px 10px; }
-  .dl-bar.show{ transform:none; }
-  .dl-bar .dot{ width:9px; height:9px; border-radius:50%; background:var(--wa); flex:none; }
-  .dl-bar .txt{ flex:1; min-width:0; font-size:14.5px; font-weight:700; line-height:1.35; }
-  .dl-bar .txt small{ display:block; font-size:12px; font-weight:600; color:#a1a1a6; }
-  .dl-bar .btn{ flex:none; }
-  .dl-close{
-    flex:none; width:32px; height:32px; border-radius:50%; border:0; cursor:pointer;
-    background:rgba(255,255,255,.1); color:#f5f5f7; display:grid; place-items:center;
-  }
-  .dl-close svg{ width:14px; height:14px; }
-  @media (min-width:760px){ .dl-bar{ inset-inline:auto; inset-inline-end:22px; bottom:22px; width:430px; } }
-
-  @media (prefers-reduced-motion: reduce){
-    html{ scroll-behavior:auto; }
-    .hero .avail .pulse, .hero .eyebrow .pulse, .hero-caption .pulse, .gallery-hint .pulse{ animation:none; }
-    .ticker-track{ animation:none; }
-    .fv-typing i{ animation:none; opacity:.6; }
-    .untouched .nav-glow{ animation:none; }
-    *{ transition:none !important; }
-  }
-  @media (prefers-reduced-transparency: reduce){
-    .globalnav, .dl-bar{ background:#101312; -webkit-backdrop-filter:none; backdrop-filter:none; }
-  }
-</style>
-<style>
-  /* ================= WhatsApp replica (content keeps its own familiar UI — HIG: familiarity) ================= */
-  .demo-sec{
-    --wa-head:#075e54; --wa-bg:#ece5dd; --wa-in:#ffffff; --wa-out:#dcf8c6;
-    --wa-sheet:#ffffff; --wa-sheet-line:rgba(10,15,30,.10); --wa-sub:#667781;
-    --wa-input:#ffffff;
-  }
-  @media (prefers-color-scheme: dark){
-    .demo-sec{
-      --wa-head:#202c33; --wa-bg:#0b141a; --wa-in:#202c33; --wa-out:#005c4b;
-      --wa-sheet:#233138; --wa-sheet-line:rgba(255,255,255,.09); --wa-sub:#8696a0;
-      --wa-input:#2a3942;
+    a{color:inherit}
+    button,textarea{font:inherit}
+    button{min-height:48px}
+    :focus-visible{outline:3px solid var(--forest);outline-offset:4px;border-radius:6px}
+    .phone :focus-visible{outline-color:var(--mint)}
+    .skip-link{
+      position:fixed;inset-block-start:12px;inset-inline-start:12px;z-index:100;
+      transform:translateY(-180%);background:var(--ink);color:var(--ivory);
+      padding:12px 18px;border-radius:999px;text-decoration:none;font-weight:800;
     }
-  }
-  .wa-phone{
-    position:relative; width:min(390px,100%); margin-inline:auto;
-    border:11px solid var(--frame); border-radius:48px; overflow:hidden;
-    background:var(--wa-bg); color:var(--ink);
-    box-shadow:0 24px 48px rgba(0,0,0,.5);
-    display:flex; flex-direction:column; height:720px; max-height:82vh;
-  }
-  .wa-statusbar{
-    background:var(--wa-head); color:#fff; flex:none;
-    display:flex; align-items:center; justify-content:space-between;
-    padding:7px 18px 3px; font-size:12.5px; font-weight:700; direction:ltr;
-  }
-  .wa-statusbar .sb-icons{ display:flex; gap:6px; align-items:center; }
-  .wa-statusbar svg{ width:15px; height:15px; }
-  .wa-head{
-    background:var(--wa-head); color:#fff; flex:none;
-    display:flex; align-items:center; gap:9px; padding:8px 12px 10px;
-  }
-  .wa-head .back{ display:grid; place-items:center; width:26px; height:34px; }
-  .wa-head .back svg{ width:19px; height:19px; }
-  .wa-head .avatar{
-    width:38px; height:38px; border-radius:50%; background:var(--green);
-    display:grid; place-items:center; flex:none;
-  }
-  .wa-head .avatar svg{ width:23px; height:23px; }
-  .wa-head .who{ line-height:1.25; flex:1; min-width:0; text-align:start; }
-  .wa-head .who b{ font-size:16px; display:block; }
-  .wa-head .who span{ font-size:12.5px; opacity:.85; font-weight:600; }
-  .wa-head .hicon{ width:34px; height:34px; display:grid; place-items:center; opacity:.95; }
-  .wa-head .hicon svg{ width:20px; height:20px; }
-  .wa-body{
-    flex:1; overflow-y:auto; padding:14px 12px 10px;
-    display:flex; flex-direction:column; gap:7px; scroll-behavior:smooth;
-    background-color:var(--wa-bg);
-    background-image:radial-gradient(rgba(60,50,30,.13) 1px, transparent 1.4px), radial-gradient(rgba(60,50,30,.09) 1px, transparent 1.4px);
-    background-size:22px 22px, 34px 34px; background-position:0 0, 9px 13px;
-  }
-  @media (prefers-color-scheme: dark){
-    .wa-body{ background-image:radial-gradient(rgba(255,255,255,.05) 1px, transparent 1.4px), radial-gradient(rgba(255,255,255,.04) 1px, transparent 1.4px); }
-  }
-  .wa-date{
-    align-self:center; background:var(--wa-in); color:var(--wa-sub);
-    font-size:12px; font-weight:700; padding:4px 12px; border-radius:8px;
-    box-shadow:0 1px 1px rgba(0,0,0,.13); margin-bottom:4px;
-  }
-  .wa-msg{
-    position:relative; max-width:84%; padding:8px 10px 6px; border-radius:9px;
-    font-size:14.5px; line-height:1.55; font-weight:500; color:var(--ink);
-    box-shadow:0 1px 1px rgba(0,0,0,.16); animation:msgin .25s ease;
-    white-space:pre-line; overflow-wrap:anywhere; text-align:start;
-  }
-  @keyframes msgin{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
-  @media (prefers-color-scheme: light){ .wa-msg{ color:#111b21; } }
-  @media (prefers-color-scheme: dark){ .wa-msg{ color:#e9edef; } }
-  .wa-msg.bot{ background:var(--wa-in); align-self:flex-start; border-start-start-radius:0; }
-  .wa-msg.me{ background:var(--wa-out); align-self:flex-end; border-start-end-radius:0; font-weight:600; }
-  .wa-msg .meta{
-    float:left; margin:10px 0 0 8px; font-size:11px; color:var(--wa-sub);
-    display:inline-flex; gap:2px; align-items:center; direction:ltr; line-height:1;
-  }
-  .wa-msg .meta .ticks{ color:#53bdeb; font-weight:900; letter-spacing:-2px; }
-  .wa-msg.typing{ display:flex; gap:5px; padding:13px 14px; }
-  .wa-msg.typing i{ width:7px; height:7px; border-radius:50%; background:var(--wa-sub); animation:blink 1s infinite; }
-  .wa-msg.typing i:nth-child(2){ animation-delay:.18s; }
-  .wa-msg.typing i:nth-child(3){ animation-delay:.36s; }
-  @keyframes blink{ 0%,100%{ opacity:.3; } 50%{ opacity:1; } }
-  .wa-listbtn{
-    display:flex; align-items:center; justify-content:center; gap:8px;
-    width:100%; min-height:44px; margin-top:9px; padding:9px 6px 3px;
-    border:0; border-top:1px solid var(--wa-sheet-line);
-    background:none; cursor:pointer; font-family:inherit;
-    color:#00a884; font-size:15px; font-weight:700;
-  }
-  .wa-listbtn svg{ width:18px; height:18px; }
-  .wa-listbtn:hover{ opacity:.75; }
-  .wa-quickrow{ display:flex; gap:7px; align-self:stretch; justify-content:center; flex-wrap:wrap; }
-  .wa-quickrow button{
-    font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; min-height:44px;
-    background:var(--wa-in); color:#00a884; border:0; border-radius:9px;
-    padding:9px 16px; box-shadow:0 1px 1px rgba(0,0,0,.16);
-  }
-  .wa-quickrow button:hover{ opacity:.8; }
-  .wa-sticker{
-    width:118px; height:118px; border-radius:14px; display:grid; place-items:center;
-    background:rgba(52,199,89,.16);
-  }
-  .wa-sticker svg{ width:86px; height:86px; }
-  .wa-sticker-cap{ font-size:12.5px; color:var(--wa-sub); font-weight:700; margin-top:5px; text-align:center; }
-  .wa-audio{ display:flex; align-items:center; gap:10px; min-width:215px; }
-  .wa-audio .play{
-    width:44px; height:44px; border-radius:50%; border:0; flex:none; cursor:pointer;
-    background:#00a884; color:#fff; display:grid; place-items:center;
-  }
-  .wa-audio .play svg{ width:17px; height:17px; }
-  .wa-audio .wave{ display:flex; align-items:center; gap:2.5px; flex:1; height:30px; }
-  .wa-audio .wave i{ width:3px; border-radius:2px; background:var(--wa-sub); opacity:.65; }
-  .wa-audio .dur{ font-size:12px; color:var(--wa-sub); font-weight:700; }
-  .wa-art{
-    width:210px; max-width:100%; border-radius:8px; padding:16px 12px 12px; text-align:center;
-    background:linear-gradient(150deg,#123a2a,#248a3d 55%,#7ee2ae); color:#eafff2;
-  }
-  .wa-art svg{ width:44px; height:44px; margin-inline:auto; }
-  .wa-art b{ display:block; margin-top:8px; font-size:13.5px; }
-  .wa-bar{ flex:none; display:flex; align-items:flex-end; gap:8px; padding:8px 10px 12px; background:transparent; }
-  .wa-pill{
-    flex:1; min-width:0; display:flex; align-items:center; gap:4px;
-    background:var(--wa-input); border-radius:980px; padding:5px 8px 5px 6px;
-    box-shadow:0 1px 2px rgba(0,0,0,.18);
-  }
-  .wa-pill .picon{ width:34px; height:34px; display:grid; place-items:center; color:var(--wa-sub); flex:none; }
-  .wa-pill .picon svg{ width:21px; height:21px; }
-  .wa-pill input{
-    flex:1; min-width:0; border:0; outline:none; background:none;
-    font-family:inherit; font-size:15.5px; font-weight:500; color:var(--ink);
-    padding:7px 2px; min-height:34px;
-  }
-  @media (prefers-color-scheme: light){ .wa-pill input{ color:#111b21; } }
-  @media (prefers-color-scheme: dark){ .wa-pill input{ color:#e9edef; } }
-  .wa-send{
-    width:46px; height:46px; border-radius:50%; border:0; flex:none; cursor:pointer;
-    background:#00a884; color:#fff; display:grid; place-items:center;
-    box-shadow:0 1px 3px rgba(0,0,0,.3); transition:transform .15s ease;
-  }
-  .wa-send:hover{ transform:scale(1.07); }
-  .wa-send svg{ width:20px; height:20px; }
-  /* sheet — bottom sheet presentation, HIG modality */
-  .wa-sheet-wrap{
-    position:absolute; inset:0; z-index:20; display:flex; align-items:flex-end;
-    background:rgba(0,0,0,.55); opacity:0; visibility:hidden;
-    transition:opacity .28s ease, visibility .28s;
-  }
-  .wa-sheet-wrap.open{ opacity:1; visibility:visible; }
-  .wa-sheet{
-    width:100%; max-height:76%; overflow-y:auto; background:var(--wa-sheet);
-    border-radius:18px 18px 0 0; padding:8px 0 14px;
-    transform:translateY(46px); transition:transform .3s cubic-bezier(.2,.9,.3,1);
-    color:var(--ink); text-align:start;
-  }
-  @media (prefers-color-scheme: light){ .wa-sheet{ color:#111b21; } }
-  @media (prefers-color-scheme: dark){ .wa-sheet{ color:#e9edef; } }
-  .wa-sheet-wrap.open .wa-sheet{ transform:none; }
-  .wa-sheet-grab{ width:38px; height:4px; border-radius:3px; background:var(--wa-sub); opacity:.5; margin:4px auto 6px; }
-  .wa-sheet-head{ padding:8px 20px 12px; border-bottom:1px solid var(--wa-sheet-line); }
-  .wa-sheet-head b{ font-size:16.5px; display:block; }
-  .wa-sheet-head span{ font-size:13px; color:var(--wa-sub); font-weight:600; }
-  .wa-sheet-sec{ padding:13px 20px 3px; font-size:13px; font-weight:800; color:#00a884; }
-  .wa-row{
-    width:100%; min-height:44px; display:flex; align-items:center; gap:14px; text-align:start;
-    background:none; border:0; cursor:pointer; font-family:inherit; color:inherit;
-    padding:12px 20px;
-  }
-  .wa-row:hover{ background:rgba(0,168,132,.08); }
-  .wa-row .rd{ flex:1; min-width:0; }
-  .wa-row .rt{ font-size:15.5px; font-weight:700; display:block; line-height:1.35; }
-  .wa-row .rdesc{ font-size:13px; color:var(--wa-sub); font-weight:500; display:block; line-height:1.45; margin-top:1px; }
-  .wa-row .radio{ width:20px; height:20px; border-radius:50%; flex:none; border:2px solid var(--wa-sub); opacity:.55; }
-  .wa-sheet-close{
-    width:calc(100% - 40px); min-height:44px; margin:14px 20px 0; padding:11px;
-    font-family:inherit; font-size:15px; font-weight:700; cursor:pointer;
-    background:none; border:1.5px solid var(--wa-sheet-line); border-radius:980px; color:inherit;
-  }
+    .skip-link:focus{transform:none}
+    .wrap{width:min(1180px,calc(100% - 40px));margin-inline:auto}
+    .site-header{
+      position:sticky;top:0;z-index:50;background:var(--paper);
+      border-bottom:1px solid var(--line);
+    }
+    .header-in{min-height:72px;display:flex;align-items:center;gap:28px}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:900;font-size:1.25rem}
+    .brand-mark{
+      width:42px;height:42px;border-radius:13px;background:var(--forest);color:#fff;
+      display:grid;place-items:center;flex:0 0 auto;
+    }
+    .brand small{display:block;color:var(--muted);font-size:.78rem;line-height:1.2;font-weight:700}
+    .main-nav{display:flex;gap:22px;margin-inline-start:auto}
+    .main-nav a{color:var(--muted);text-decoration:none;font-weight:750;padding-block:12px}
+    .main-nav a:hover{color:var(--forest)}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:10px;
+      min-height:52px;padding:12px 24px;border:2px solid var(--forest);border-radius:999px;
+      background:var(--forest);color:#fff;text-decoration:none;font-weight:900;line-height:1.25;
+      transition:background .18s ease,transform .18s ease;
+    }
+    .btn:hover{background:var(--forest-2)}
+    .btn:active{transform:translateY(1px)}
+    .btn.secondary{background:transparent;color:var(--forest)}
+    .btn.secondary:hover{background:var(--sage)}
+    .btn.small{min-height:48px;padding:9px 18px}
+    .btn svg,.icon{width:22px;height:22px;flex:0 0 auto}
+    .hero{padding:76px 0 84px;border-bottom:1px solid var(--line)}
+    .hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.78fr);gap:64px;align-items:center}
+    .eyebrow{
+      display:flex;align-items:center;gap:10px;margin:0 0 22px;color:var(--forest);
+      font-weight:900;font-size:.95rem;
+    }
+    .eyebrow::before{content:"";width:34px;height:3px;background:var(--forest)}
+    h1,h2,h3{line-height:1.08;margin:0;letter-spacing:0}
+    h1{font-size:clamp(3.7rem,8vw,7.4rem);font-weight:950;max-width:7.5ch}
+    h1 .signal{color:var(--forest)}
+    .hero-lead{font-size:clamp(1.18rem,2vw,1.42rem);line-height:1.65;color:#343a33;max-width:39rem;margin:28px 0 0}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+    .hero-note{margin:18px 0 0;color:var(--muted);font-size:.98rem}
+    .hero-facts{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
+      margin-top:48px;border-block:1px solid var(--line);
+    }
+    .hero-fact{padding:20px 18px 20px 0}
+    .hero-fact + .hero-fact{border-inline-start:1px solid var(--line);padding-inline-start:18px}
+    .hero-fact strong{display:block;font-size:2rem;line-height:1;color:var(--forest)}
+    .hero-fact span{display:block;margin-top:7px;color:var(--muted);font-size:.94rem;line-height:1.45}
 
-  @media (prefers-reduced-motion: reduce){
-    html{ scroll-behavior:auto; }
-    .hero .avail .pulse, .hero-caption .pulse, .gallery-hint .pulse{ animation:none; }
-    .wa-msg{ animation:none; }
-    .wa-msg.typing i{ animation:none; opacity:.6; }
-    .untouched .nav-glow{ animation:none; }
-    *{ transition:none !important; }
-  }
-  @media (prefers-reduced-transparency: reduce){
-    .globalnav, .prodnav{ background:var(--bg); -webkit-backdrop-filter:none; backdrop-filter:none; }
-  }
-</style>
-<style>
-  /* ================= EVOLUTION — cinematic scroll stage, giant type, asymmetric feats ================= */
-  .phone-fallback .fb-demo-tag{
-    font-size:11.5px; font-weight:800; color:#ffd9a8; text-align:center;
-    border:1px dashed rgba(255,217,168,.45); border-radius:10px; padding:6px 8px;
-  }
-  .demo-tag{
-    display:inline-flex; align-items:center; gap:8px; margin-top:20px;
-    border:1px dashed rgba(48,209,88,.55); color:#8ff5b1; border-radius:980px;
-    padding:6px 15px; font-size:13.5px; font-weight:700;
-  }
-  .demo-tag::before{ content:""; width:7px; height:7px; border-radius:50%; background:#30d158; flex:none; }
+    .phone{
+      width:min(430px,100%);margin-inline:auto;background:var(--graphite);color:var(--ivory);
+      border:10px solid #090b09;border-radius:48px;box-shadow:var(--shadow);overflow:hidden;
+    }
+    .phone-top{padding:22px 22px 16px;border-bottom:1px solid #333a33}
+    .phone-status{display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--sage-text);font-size:.86rem}
+    .connected{display:inline-flex;align-items:center;gap:8px;color:var(--mint);font-weight:850}
+    .connected::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mint)}
+    .phone h2{font-size:1.65rem;margin-top:18px}
+    .phone-subtitle{margin:6px 0 0;color:var(--sage-text);font-size:.98rem;line-height:1.5}
+    .demo{padding:20px 22px 22px}
+    .demo-label{display:flex;justify-content:space-between;gap:16px;color:var(--sage-text);font-size:.86rem;font-weight:800;margin-bottom:14px}
+    .steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0;margin:0 0 18px}
+    .steps li{color:#8f9a8d;font-size:.78rem;line-height:1.3;text-align:center}
+    .steps li::before{content:"";display:block;height:5px;border-radius:99px;background:#394139;margin-bottom:8px}
+    .steps li.done,.steps li.current{color:var(--ivory);font-weight:850}
+    .steps li.done::before,.steps li.current::before{background:var(--mint)}
+    .task-card{background:var(--graphite-2);border:1px solid #394139;border-radius:22px;padding:18px}
+    .task-row{display:grid;grid-template-columns:42px minmax(0,1fr);gap:13px;align-items:start}
+    .task-row + .task-row,.draft,.sent-row{margin-top:18px;padding-top:18px;border-top:1px solid #394139}
+    .task-icon{width:42px;height:42px;border-radius:13px;background:#2d382e;color:var(--mint);display:grid;place-items:center}
+    .task-icon svg{width:22px;height:22px}
+    .task-kicker{color:var(--sage-text);font-size:.82rem;font-weight:850;line-height:1.35}
+    .task-text{margin:3px 0 0;font-size:1.02rem;line-height:1.55}
+    .working-bar{height:7px;background:#394139;border-radius:99px;overflow:hidden;margin-top:13px}
+    .working-bar span{display:block;width:46%;height:100%;background:var(--mint);border-radius:inherit;animation:work 1.15s ease-in-out infinite alternate}
+    @keyframes work{from{transform:translateX(70%)}to{transform:translateX(-120%)}}
+    .draft{background:#20261f;border:1px solid #465146;border-radius:18px;padding:16px}
+    .draft p{margin:6px 0 0;line-height:1.6}
+    .draft-actions,.demo-controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+    .phone-btn{
+      border:1px solid #526052;background:transparent;color:var(--ivory);border-radius:999px;
+      padding:10px 17px;font-weight:900;cursor:pointer;
+    }
+    .phone-btn.primary{background:var(--mint);border-color:var(--mint);color:#102116}
+    .phone-btn:hover{filter:brightness(1.08)}
+    .phone-btn:disabled{opacity:.48;cursor:not-allowed;filter:none}
+    .edit-box{margin-top:16px}
+    .edit-box label{display:block;font-weight:850;margin-bottom:8px}
+    .edit-box textarea{
+      width:100%;min-height:112px;resize:vertical;border:1px solid #5b695b;border-radius:14px;
+      background:#151915;color:var(--ivory);padding:13px;line-height:1.55;
+    }
+    .sent-row{display:grid;grid-template-columns:42px minmax(0,1fr);gap:13px;align-items:center}
+    .sent-row .task-icon{background:var(--mint);color:#102116}
+    .demo-controls{justify-content:space-between}
+    .demo-status{color:var(--sage-text);font-size:.92rem;margin:14px 0 0;min-height:1.5em}
+    .phone-nav{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid #333a33;background:#121512}
+    .phone-nav span{padding:11px 2px 13px;text-align:center;color:#9ba79a;font-size:.74rem;line-height:1.25}
+    .phone-nav svg{display:block;width:21px;height:21px;margin:0 auto 4px}
+    .phone-nav .active{color:var(--mint);font-weight:900}
 
-  /* --- cinematic bridge: hero -> experience --- */
-  .stage-sec{
-    position:relative; overflow:hidden; color:#f5f5f7;
-    background:
-      radial-gradient(900px 480px at 12% 0%, rgba(37,211,102,.12), transparent 60%),
-      radial-gradient(700px 460px at 92% 88%, rgba(0,113,227,.10), transparent 62%),
-      linear-gradient(180deg,#050605 0%, #0a0e0b 55%, #050605 100%);
-    padding:96px 0 120px;
-    border-top:1px solid rgba(255,255,255,.06);
-  }
-  .stage-strip{
-    overflow:hidden; white-space:nowrap; direction:rtl;
-    font-size:clamp(52px,9.5vw,132px); font-weight:900; letter-spacing:-.03em; line-height:1.04;
-    padding-bottom:64px; user-select:none;
-  }
-  .stage-strip .in{ display:inline-block; will-change:transform; }
-  .stage-strip .hollow{ color:transparent; -webkit-text-stroke:1.5px rgba(255,255,255,.4); }
-  .stage-strip .dotsep{ color:var(--wa); -webkit-text-stroke:0; padding:0 .18em; }
-  .stage-grid{
-    display:grid; grid-template-columns:.94fr 1.06fr; gap:64px; align-items:center;
-    position:relative; z-index:1;
-  }
-  .stage-copy .feat-tag{ color:var(--wa); }
-  .stage-copy .feat-tag::before{ background:var(--wa); }
-  .stage-copy h2{ font-size:clamp(34px,4.8vw,58px); font-weight:800; letter-spacing:-.026em; line-height:1.12; margin-top:16px; }
-  .stage-copy h2 .hollow{ color:transparent; -webkit-text-stroke:1.5px rgba(255,255,255,.75); }
-  .stage-copy > p{ margin-top:18px; font-size:18px; line-height:1.65; color:#b9beb9; font-weight:500; max-width:31em; }
-  .stage-copy > p strong{ color:#fff; }
-  .stage-points{ margin-top:34px; }
-  .stage-points li{
-    display:flex; gap:16px; align-items:baseline;
-    border-top:1px solid rgba(255,255,255,.12); padding:15px 0;
-    font-size:16.5px; font-weight:600; color:#dfe7df; line-height:1.5;
-  }
-  .stage-points li:last-child{ border-bottom:1px solid rgba(255,255,255,.12); }
-  .stage-points .pn2{ font-size:13px; font-weight:900; color:var(--wa); font-variant-numeric:tabular-nums; flex:none; }
-  .stage-points li:nth-child(2){ margin-inline-start:44px; }
-  .stage-points li:nth-child(3){ margin-inline-start:88px; }
-  .stage-visual{ position:relative; display:flex; justify-content:center; min-height:560px; }
-  .stage-giant{
-    position:absolute; top:50%; left:50%; transform:translate(-50%,-54%);
-    font-size:clamp(240px,30vw,430px); font-weight:900; letter-spacing:-.05em; line-height:.8;
-    color:transparent; -webkit-text-stroke:2px rgba(37,211,102,.28);
-    pointer-events:none; user-select:none; z-index:0; will-change:transform;
-  }
-  .stage-phone{ z-index:2; width:min(348px,84vw); will-change:transform; }
-  .stage-card{
-    position:absolute; z-index:3; max-width:230px;
-    background:#101613; border:1px solid rgba(255,255,255,.16); color:#eafff2;
-    border-radius:16px; padding:12px 16px;
-    font-size:14px; font-weight:700; line-height:1.5;
-    box-shadow:0 22px 44px rgba(0,0,0,.5); will-change:transform;
-  }
-  .stage-card small{ display:block; font-size:12px; font-weight:600; color:#9fb3a6; margin-top:2px; }
-  .stage-card .cmd{ color:var(--wa); font-weight:900; }
-  .stage-card-a{ top:12%; inset-inline-start:-2%; }
-  .stage-card-b{ bottom:10%; inset-inline-end:-2%; }
-  @media (max-width:980px){
-    .stage-grid{ grid-template-columns:1fr; gap:48px; }
-    .stage-visual{ min-height:0; }
-    .stage-points li:nth-child(2), .stage-points li:nth-child(3){ margin-inline-start:0; }
-    .stage-card{ display:none; }
-    .stage-strip{ padding-bottom:44px; }
-  }
+    section{padding:96px 0}
+    .section-head{display:grid;grid-template-columns:110px minmax(0,1fr);gap:34px;margin-bottom:52px;align-items:start}
+    .section-number{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--forest);font-size:1rem;font-weight:900;padding-top:14px}
+    .section-head h2{font-size:clamp(2.7rem,6vw,5.4rem);font-weight:950;max-width:12ch}
+    .section-head p{font-size:1.18rem;color:var(--muted);max-width:46rem;margin:20px 0 0}
+    .tabs{border-top:1px solid var(--line)}
+    .tab-list{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--line)}
+    .tab{
+      border:0;border-inline-start:1px solid var(--line);background:transparent;color:var(--muted);
+      padding:18px 8px;font-weight:900;cursor:pointer;min-height:64px;
+    }
+    .tab:first-child{border-inline-start:0}
+    .tab[aria-selected="true"]{background:var(--forest);color:#fff}
+    .tab-panel{padding:46px 0 8px}
+    .tab-panel[hidden]{display:none}
+    .panel-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:64px}
+    .panel-grid h3{font-size:clamp(2rem,4vw,3.4rem);font-weight:950}
+    .panel-grid .lead{color:var(--muted);font-size:1.12rem;margin:18px 0 0}
+    .feature-list{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+    .feature-list li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:19px 0;border-bottom:1px solid var(--line)}
+    .feature-list svg{width:24px;height:24px;color:var(--forest);margin-top:3px}
+    .feature-list strong{display:block}
+    .feature-list span{color:var(--muted)}
+    .command-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:42px}
+    .command{
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;direction:rtl;
+      border:1px solid var(--line);border-radius:999px;padding:8px 15px;background:#faf6ea;font-weight:800;
+    }
+    .capability-strip{
+      display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:64px;
+      border-block:1px solid var(--line);
+    }
+    .capability{padding:28px 24px 28px 0}
+    .capability + .capability{border-inline-start:1px solid var(--line);padding-inline-start:24px}
+    .capability .num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--forest);font-weight:900}
+    .capability h3{font-size:1.35rem;margin-top:18px}
+    .capability p{color:var(--muted);margin:10px 0 0;font-size:.98rem}
 
-  /* --- mid-page download band --- */
-  .cta-band{ background:#0b3d2e; color:#eafff2; padding:58px 0; }
-  .cta-band-in{ display:flex; align-items:center; gap:28px; flex-wrap:wrap; }
-  .cta-band h3{ font-size:clamp(26px,3.6vw,40px); font-weight:800; letter-spacing:-.022em; line-height:1.2; flex:1; min-width:min(420px,100%); }
-  .cta-band h3 small{ display:block; font-size:15.5px; font-weight:600; color:#9fd8b6; margin-top:8px; letter-spacing:0; }
+    .trust{background:var(--sage);border-block:1px solid var(--sage-2)}
+    .flow{
+      list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr auto 1fr auto 1fr;
+      gap:18px;align-items:stretch;
+    }
+    .flow li.node{background:var(--paper);border:1px solid var(--sage-2);border-radius:var(--radius);padding:28px}
+    .flow .arrow{align-self:center;color:var(--forest);font-size:2rem;font-weight:900}
+    .flow .node strong{display:block;font-size:1.35rem;line-height:1.3}
+    .flow .node span{display:block;color:var(--muted);margin-top:10px}
+    .flow .optional{border-style:dashed}
+    .security-rows{margin-top:58px;border-top:1px solid #aebfa5}
+    .security-row{display:grid;grid-template-columns:64px minmax(0,.8fr) minmax(0,1.2fr);gap:28px;padding:28px 0;border-bottom:1px solid #aebfa5;align-items:start}
+    .security-row .icon{width:30px;height:30px;color:var(--forest)}
+    .security-row h3{font-size:1.45rem}
+    .security-row p{margin:0;color:#3f4a3e}
+    .caution{
+      display:grid;grid-template-columns:34px minmax(0,1fr);gap:16px;margin-top:34px;
+      background:var(--amber-bg);border:1px solid #d8b978;border-radius:18px;padding:22px;color:#5f3708;
+    }
+    .caution svg{width:28px;height:28px;color:var(--amber)}
+    .caution p{margin:0}
 
-  /* --- asymmetric variations for the six scenes --- */
-  @media (min-width:901px){
-    .feat.layout-b .feat-grid{ grid-template-columns:.86fr 1.14fr; }
-    .feat.layout-c .feat-grid{ grid-template-columns:1.16fr .84fr; }
-    .feat.layout-b .feat-visual{ margin-top:54px; }
-    .feat.layout-c .feat-visual{ margin-bottom:54px; }
-  }
-</style>
+    .install-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+    .install-step{padding:30px 24px 8px 0}
+    .install-step + .install-step{border-inline-start:1px solid var(--line);padding-inline-start:24px}
+    .install-step .num{
+      width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
+      background:var(--forest);color:#fff;font-weight:950;font-size:1.25rem;
+    }
+    .install-step h3{font-size:1.4rem;margin-top:24px}
+    .install-step p{color:var(--muted);margin:12px 0 0}
+    .install-cta{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:52px}
+    .install-cta p{margin:0;color:var(--muted)}
+
+    .faq{background:#faf6ea;border-top:1px solid var(--line)}
+    .faq-list{max-width:920px;border-top:1px solid var(--line)}
+    details{border-bottom:1px solid var(--line)}
+    summary{
+      cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:24px;
+      align-items:center;padding:24px 0;font-size:1.22rem;font-weight:900;min-height:72px;
+    }
+    summary::-webkit-details-marker{display:none}
+    summary::after{content:"+";color:var(--forest);font-size:1.8rem;line-height:1}
+    details[open] summary::after{content:"−"}
+    details p{color:var(--muted);max-width:48rem;margin:0;padding:0 0 26px}
+    .final{padding:104px 0;background:var(--forest-2);color:var(--ivory)}
+    .final-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:56px;align-items:end}
+    .final h2{font-size:clamp(3rem,7vw,6.4rem);font-weight:950;max-width:9ch}
+    .final p{color:#cfe0cb;font-size:1.15rem;margin:24px 0 0;max-width:38rem}
+    .final .btn{background:var(--ivory);border-color:var(--ivory);color:var(--forest-2);width:100%}
+    .final .btn:hover{background:#fff}
+    .final small{display:block;color:#b9cdb4;margin-top:14px;text-align:center}
+    footer{padding:34px 0 44px;background:var(--forest-2);color:#b9cdb4;border-top:1px solid #2b5638}
+    .footer-in{display:flex;flex-wrap:wrap;gap:16px 34px;justify-content:space-between}
+    footer p{margin:0;max-width:52rem;font-size:.94rem}
+    .mobile-cta{display:none}
+
+    @media (max-width:980px){
+      .main-nav{display:none}
+      .header-in{justify-content:space-between}
+      .hero-grid,.panel-grid,.final-grid{grid-template-columns:1fr}
+      .hero{padding-top:54px}
+      .phone{margin-top:8px}
+      .capability-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .capability:nth-child(3){border-inline-start:0;padding-inline-start:0}
+      .capability{border-bottom:1px solid var(--line)}
+      .flow{grid-template-columns:1fr}
+      .flow .arrow{transform:rotate(-90deg);justify-self:center;line-height:1}
+      .install-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .install-step:nth-child(3){border-inline-start:0;padding-inline-start:0}
+      .security-row{grid-template-columns:48px minmax(0,1fr)}
+      .security-row p{grid-column:2}
+    }
+    @media (max-width:680px){
+      body{font-size:17px;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+      .wrap{width:min(100% - 28px,1180px)}
+      .site-header .btn{display:none}
+      .header-in{min-height:64px}
+      .hero{padding:44px 0 58px}
+      h1{font-size:clamp(3.35rem,17vw,5rem)}
+      .hero-actions .btn{width:100%}
+      .hero-facts{grid-template-columns:1fr}
+      .hero-fact{display:flex;align-items:baseline;gap:16px;padding:16px 0}
+      .hero-fact + .hero-fact{border-inline-start:0;border-top:1px solid var(--line);padding-inline-start:0}
+      .hero-fact strong{font-size:1.7rem;min-width:3.2rem}
+      .hero-fact span{margin:0}
+      .phone{border-width:7px;border-radius:38px}
+      .phone-top,.demo{padding-inline:17px}
+      section{padding:68px 0}
+      .section-head{grid-template-columns:1fr;gap:12px;margin-bottom:38px}
+      .section-number{padding:0}
+      .tab-list{grid-template-columns:repeat(3,1fr)}
+      .tab{border-top:1px solid var(--line);min-height:58px;padding-inline:4px}
+      .tab:nth-child(-n+3){border-top:0}
+      .tab:nth-child(4){border-inline-start:0}
+      .panel-grid{gap:32px}
+      .capability-strip,.install-grid{grid-template-columns:1fr}
+      .capability,.capability + .capability,.install-step,.install-step + .install-step{
+        border-inline-start:0;padding-inline:0;
+      }
+      .install-step{border-bottom:1px solid var(--line);padding-bottom:26px}
+      .security-row{grid-template-columns:38px minmax(0,1fr);gap:16px}
+      .final{padding:72px 0}
+      .mobile-cta{
+        position:fixed;z-index:60;inset-inline:0;bottom:0;display:flex;align-items:center;gap:14px;
+        padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+        background:var(--paper);border-top:1px solid var(--line);
+      }
+      .mobile-cta div{min-width:0;flex:1}
+      .mobile-cta strong,.mobile-cta span{display:block;line-height:1.3}
+      .mobile-cta span{color:var(--muted);font-size:.82rem}
+      .mobile-cta .btn{min-height:50px;padding-inline:20px}
+    }
+    @media (prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto}
+      *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+      .working-bar span{width:72%;transform:none}
+    }
+  </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">דלגו לתוכן</a>
 
-<header class="globalnav">
-  <div class="wrap-wide globalnav-in">
-    <a class="brand" href="#top"><span class="dot" aria-hidden="true"></span>MeowBot</a>
-    <nav aria-label="ניווט ראשי">
-      <a href="#caps">יכולות</a>
-      <a href="#demo">הדגמה חיה</a>
-      <a href="#screens">מסכים</a>
-      <a href="#install">התקנה</a>
-      <a href="https://github.com/Hyperbot12/HyperBot" target="_blank" rel="noopener">GitHub</a>
-    </nav>
-  </div>
-  <div class="prodnav">
-    <div class="wrap prodnav-in">
-      <div class="pname">MeowBot<small>בוט וואטסאפ לאנדרואיד · גרסה 1.28.5</small></div>
-      <a class="btn btn-blue btn-small" href="https://github.com/Hyperbot12/HyperBot/releases/latest/download/meowbot.apk">הורדה</a>
-    </div>
-  </div>
-</header>
-
-<main id="top">
-
-  <!-- ===== HERO — cinematic entrance ===== -->
-  <div class="hero">
-    <div class="wrap-wide">
-      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> חדש בגרסה 1.28.5 — ניקוי אוטומטי של מדיה ישנה, ייבוא אנשי קשר מהטלפון</p>
-      <h1>
-        <span class="line"><span class="line-in">בוט וואטסאפ.</span></span>
-        <span class="line"><span class="line-in grad">בתוך הטלפון שלך.</span></span>
-      </h1>
-      <p class="hero-sub">MeowBot הופך מספר וואטסאפ לבוט מלא עם <strong>104 פקודות</strong> — מדיה, בינה מלאכותית, הגנות לקבוצות וטריגרים. הכול רץ בתוך אפליקציית אנדרואיד אחת. <strong>בלי שרת. בלי מחשב. בלי מנוי.</strong></p>
-      <div class="hero-cta">
-        <a class="btn btn-white" href="https://github.com/Hyperbot12/HyperBot/releases/latest/download/meowbot.apk">הורידו את MeowBot</a>
-        <a class="link" href="#demo">נסו את ההדגמה החיה</a>
-      </div>
-      <p class="avail"><b>זמין עכשיו</b> · חינמי לתמיד · אנדרואיד 8 ומעלה · כ־76MB · גרסה 1.28.5</p>
-    </div>
-
-    <div class="hero-stage" aria-label="טלפון חי עם מסכי האפליקציה">
-      <div class="ph-side ph-a" aria-hidden="true">
-        <div class="phone-side"><img src="assets/shots/shot-043139.jpg?v=2" alt="" width="1080" height="2202" loading="lazy" /></div>
-      </div>
-      <div class="ph-side ph-b" aria-hidden="true">
-        <div class="phone-side"><img src="assets/shots/shot-043143.jpg?v=2" alt="" width="1080" height="2202" loading="lazy" /></div>
-      </div>
-      <div class="ph-main">
-<div class="phone live-phone untouched" data-phone>
-          <div class="phone-scroll">
-            <div class="phone-content">
-              <img class="shot" data-shot src="assets/shots/shot-043130.jpg?v=2" alt="מסך הבית של אפליקציית MeowBot — סטטוס חיבור, סטטיסטיקת היום ופרופילי בוט" width="563" height="2048" />
-              <div class="hs hs-nav" data-hotspots="nav" role="group" aria-label="ניווט בין מסכי האפליקציה — לחצו על לשונית כדי לעבור מסך"></div>
-            </div>
-          </div>
-          <div class="phone-fallback" aria-hidden="true">
-            <div class="fb-head">
-              <span class="fb-logo"><svg viewBox="0 0 48 48" fill="#0a2e14" aria-hidden="true"><path d="M10 6l7 7h14l7-7 2 12c2.6 1.8 4 4.4 4 8 0 8-6.7 12-20 12S4 34 4 26c0-3.6 1.4-6.2 4-8l2-12z"/><circle cx="17" cy="26" r="3.2" fill="#34c759"/><circle cx="31" cy="26" r="3.2" fill="#34c759"/></svg></span>
-              <div><b>MeowBot</b><span data-fb-sub>הייפר־בוט · כל הפקודות, רץ מקומית</span></div>
-            </div>
-            <div class="fb-card"><b>מחובר</b><p data-fb-desc>מצב: מורשים · שפה: עברית · קידומת: !</p></div>
-            <div class="fb-stats"><div><b>1,284</b><span>הודעות היום</span></div><div><b>312</b><span>פקודות היום</span></div><div><b>14</b><span>טריגרים</span></div><div><b>9</b><span>הגנות</span></div></div>
-            <p class="fb-demo-tag">נתוני הדגמה להמחשה — תרחיש שימוש טיפוסי של יום עבודה, לא נתוני משתמש אמיתי</p>
-            <p class="fb-note">התצוגה המובנית — צילום המסך לא נטען, הניווט בתחתית עדיין עובד</p>
-          </div>
-          <div class="nav-glow" aria-hidden="true"></div>
-          <div class="phone-toast" data-toast role="status"></div>
-        </div>
-      </div>
-      <div class="float-chip chip-1" aria-hidden="true">
-        <span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg></span>
-        <span>!יוטיוב<small>השיר ירד — נשלח כאודיו ✓</small></span>
-      </div>
-      <div class="float-chip chip-2" aria-hidden="true">
-        <span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5.2L12 2 4 5.2V12c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4.5"/></svg></span>
-        <span>הגנות פעילות<small>אנטי־לינק · אנטי־מחיקה · אנטי־הצפה</small></span>
-      </div>
-      <div class="float-chip chip-3" aria-hidden="true">
-        <span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span>
-        <span>טריגר הופעל<small>"מחיר" ← המחירון נשלח אוטומטית</small></span>
-      </div>
-    </div>
-    <div class="wrap-wide">
-      <p class="hero-caption"><span class="pulse" aria-hidden="true"></span> הטלפון חי — גללו בתוך המסך ולחצו על לשונית בסרגל התחתון, בדיוק כמו באפליקציה</p>
-    </div>
-
-    <div class="hstats">
-      <div class="wrap-wide hstats-in">
-        <div class="stat"><div class="num" data-count="104">104</div><p>פקודות מובנות — מדיה, AI, כלי קבוצות, חיפוש ועוד</p></div>
-        <div class="stat"><div class="num" data-count="6">6</div><p>מסכי שליטה: בית, שידורים, טריגרים, קבוצות, אנשים, הגדרות</p></div>
-        <div class="stat"><div class="num">0<em>₪</em></div><p>בלי מנוי, בלי פרסומות, בלי תשלומים בתוך האפליקציה</p></div>
-        <div class="stat"><div class="num">24/7</div><p>זמין כל עוד הטלפון דולק — כולל מצב שבת אוטומטי</p></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== COMMAND TICKER ===== -->
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track" id="tickerTrack">
-      <span><b>!</b>יוטיוב</span><span><b>!</b>סטיקר</span><span><b>!</b>שאל</span><span><b>!</b>טיקטוק</span><span><b>!</b>סכם</span><span><b>!</b>דמיין</span><span><b>!</b>מזג</span><span><b>!</b>אנטילינק</span><span><b>!</b>תזכורת</span><span><b>!</b>שידור</span><span><b>!</b>טריגר</span><span><b>!</b>חשב</span><span><b>!</b>סטטוס</span><span><b>!</b>עזרה</span>
-    </div>
-  </div>
-
-  <!-- ===== CINEMATIC STAGE — the big phone answers the scroll ===== -->
-  <section class="stage-sec" id="stage" aria-label="מהאפליקציה לצ'אט — מעבר קולנועי">
-    <div class="stage-strip" aria-hidden="true"><span class="in" data-strip>מהמסך <span class="dotsep">·</span> <span class="hollow">ישר לצ'אט</span> <span class="dotsep">·</span> מהמסך <span class="dotsep">·</span> <span class="hollow">ישר לצ'אט</span> <span class="dotsep">·</span></span></div>
-    <div class="wrap-wide stage-grid">
-      <div class="stage-copy">
-        <p class="feat-tag">המעבר — מהאפליקציה לצ'אט</p>
-        <h2>מגדירים פעם אחת במסך.<br /><span class="hollow">הבוט עובד</span> בכל צ'אט.</h2>
-        <p>כל מה שרואים בטלפון הגדול כאן הוא מסך הבית האמיתי של האפליקציה: סטטוס, מצב עבודה ופרופילים. משם, כל פקודה שמקלידים בוואטסאפ — <strong>!יוטיוב, !סטיקר, !שאל</strong> — מתבצעת על ידי אותו מנוע, בלי שרת באמצע ובלי לפתוח את האפליקציה שוב.</p>
-        <ul class="stage-points">
-          <li><span class="pn2">א׳</span><span>פותחים את האפליקציה ומצמדים מספר בקוד — פעם אחת בלבד.</span></li>
-          <li><span class="pn2">ב׳</span><span>מגדירים טריגרים, הגנות ושידורים מהמסכים — בלי קוד.</span></li>
-          <li><span class="pn2">ג׳</span><span>סוגרים את האפליקציה. הבוט ממשיך לענות בוואטסאפ, 24/7.</span></li>
-        </ul>
-        <div class="hero-cta">
-          <a class="btn btn-white" href="https://github.com/Hyperbot12/HyperBot/releases/latest/download/meowbot.apk">הורידו את MeowBot</a>
-          <a class="link" href="#demo">לדלג ישר להדגמה</a>
-        </div>
-      </div>
-      <div class="stage-visual">
-        <div class="stage-giant" aria-hidden="true" data-giant>99</div>
-        <div class="phone stage-phone" data-stage-phone>
-          <img src="assets/shots/shot-043130.jpg?v=2" alt="מסך הבית של אפליקציית MeowBot בתוך טלפון גדול — סטטוס חיבור ופרופילי בוט" width="1080" height="2202" loading="lazy" />
-        </div>
-        <div class="stage-card stage-card-a" data-depth="16" aria-hidden="true"><span class="cmd">!סטיקר</span><small>נשלח מהצ'אט — בלי לפתוח את האפליקציה</small></div>
-        <div class="stage-card stage-card-b" data-depth="-20" aria-hidden="true">המדבקה מוכנה ✓<small>הבוט ענה בתוך אותה שיחה</small></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== CAPABILITIES — six scenes ===== -->
-  <div class="caps-head" id="caps">
-    <div class="wrap-wide">
-      <p class="eyebrow">היכולות</p>
-      <h2 class="display">שש מערכות.<br />אפליקציה אחת.</h2>
-      <p>כל מערכת היא עולם שלם בתוך הבוט — עם הפקודות שלה, ההגנות שלה וההיגיון שלה. גללו דרכן.</p>
-    </div>
-  </div>
-
-  <section class="feat" style="--acc:#ff9f0a;--glow:rgba(255,159,10,.13);padding-top:88px;" aria-label="מדיה והורדות">
-    <div class="feat-num" aria-hidden="true">01</div>
-    <div class="wrap-wide feat-grid">
-      <div class="feat-copy">
-        <p class="feat-tag">מערכת 01 — מדיה והורדות</p>
-        <h3>כל מדיה, ישר לתוך הצ'אט</h3>
-        <p>קישור ליוטיוב, טיקטוק, אינסטגרם או X — והסרטון או האודיו יורדים ישר לשיחה. תמונה או סרטון קצר הופכים למדבקה בפקודה אחת. מנועי ההורדה (yt-dlp ו־ffmpeg) <strong>בנויים בתוך האפליקציה</strong>, אז אין מה להתקין בנפרד ואין אתרי צד שלישי מפוקפקים.</p>
-        <ul class="cmd-chips"><li><b>!</b>יוטיוב</li><li><b>!</b>טיקטוק</li><li><b>!</b>סטיקר</li><li><b>!</b>הורד</li></ul>
-      </div>
-      <div class="feat-visual">
-        <div class="fv-link">youtube.com/watch?v=dQw4w9WgXcQ</div>
-        <div class="fv-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v14"/><path d="m6 13 6 6 6-6"/></svg></div>
-        <div class="fv-audio">
-          <span class="fv-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
-          <span class="fv-wave" aria-hidden="true"><i style="--h:10px"></i><i style="--h:18px"></i><i style="--h:25px"></i><i style="--h:14px"></i><i style="--h:27px"></i><i style="--h:20px"></i><i style="--h:12px"></i><i style="--h:23px"></i><i style="--h:28px"></i><i style="--h:16px"></i><i style="--h:24px"></i><i style="--h:11px"></i><i style="--h:19px"></i><i style="--h:26px"></i><i style="--h:15px"></i><i style="--h:21px"></i><i style="--h:13px"></i><i style="--h:22px"></i></span>
-          <span class="fv-dur">3:24</span>
-        </div>
-        <div class="fv-prog" aria-hidden="true"><span></span></div>
-        <div class="fv-prog-cap"><span>הורדה הושלמה</span><span>MP3 · בתוך הצ'אט</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="feat flip layout-b" style="--acc:#64d2ff;--glow:rgba(100,210,255,.12);" aria-label="בינה מלאכותית">
-    <div class="feat-num" aria-hidden="true">02</div>
-    <div class="wrap-wide feat-grid">
-      <div class="feat-copy">
-        <p class="feat-tag">מערכת 02 — בינה מלאכותית</p>
-        <h3>AI אמיתי, עם המפתח שלכם</h3>
-        <p>שאלות, סיכומי טקסטים ארוכים ויצירת תמונות — דרך Gemini, עם <strong>מפתח API אישי</strong> שמכניסים פעם אחת בהגדרות. הבקשות יוצאות ישירות מהטלפון שלכם אל ה־API של Google — <strong>בלי שרת מתווך שלנו</strong> באמצע. וחשוב לדייק: זה לא אומר שהמידע לא מעובד — <strong>Google כן מעבדת את התוכן שנשלח ל־API</strong>, בכפוף לתנאי השימוש ולמדיניות הפרטיות שלה. מה שנחסך הוא גורם שלישי נוסף: שום שרת שלנו לא רואה, שומר או עובר דרך השיחות שלכם, והשליטה במפתח ובשימוש נשארת אצלכם.</p>
-        <ul class="cmd-chips"><li><b>!</b>שאל</li><li><b>!</b>סכם</li><li><b>!</b>דמיין</li><li><b>!</b>תרגם</li></ul>
-      </div>
-      <div class="feat-visual">
-        <div class="fv-bub me">!שאל למה השמיים כחולים?</div>
-        <div class="fv-bub bot">כי מולקולות האוויר מפזרות את האור הכחול חזק יותר משאר הצבעים — פיזור ריילי. רוצה גם הסבר על שקיעות אדומות?</div>
-        <div class="fv-typing" aria-hidden="true"><i></i><i></i><i></i><span>Gemini עונה מתוך אותה שיחה</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="feat layout-c" style="--acc:#30d158;--glow:rgba(48,209,88,.13);" aria-label="הגנות לקבוצות">
-    <div class="feat-num" aria-hidden="true">03</div>
-    <div class="wrap-wide feat-grid">
-      <div class="feat-copy">
-        <p class="feat-tag">מערכת 03 — הגנות לקבוצות</p>
-        <h3>שקט בקבוצה. אוטומטית.</h3>
-        <p>לכל קבוצה הגדרות משלה: אנטי־לינק, אנטי־מילים, אנטי־הצפה ואנטי־סטיקר. הודעה שנמחקה? <strong>האנטי־מחיקה מפרסם אותה מחדש.</strong> מדיה של צפייה־חד־פעמית נשמרת לפני שהיא נעלמת. ואם הקבוצה מתמלאת בקבצים כבדים — מגבילים גודל קובץ, והבוט מסיר כל מה שחורג.</p>
-        <ul class="cmd-chips"><li>אנטי־מחיקה</li><li>אנטי־לינק</li><li>שמירת צפייה־חד־פעמית</li><li>הגבלת קבצים</li></ul>
-      </div>
-      <div class="feat-visual">
-        <div class="fv-guard-row"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1l1.7-1.7"/></svg></span><span class="gs">אנטי־לינק<small>קישורים נמחקים אוטומטית</small></span><span class="pill on">פעיל</span></div>
-        <div class="fv-guard-row"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></span><span class="gs">אנטי־מחיקה<small>הודעה שנמחקה מתפרסמת מחדש</small></span><span class="pill on">פעיל תמיד</span></div>
-        <div class="fv-guard-row"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5.2L12 2 4 5.2V12c0 6.4 8 10 8 10z"/></svg></span><span class="gs">אנטי־הצפה<small>רצפי הודעות מהירים נבלמים</small></span><span class="pill on">פעיל</span></div>
-        <div class="fv-guard-row"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span class="gs">הגבלת קבצים<small>קובץ כבד מהמגבלה מוסר לבד</small></span><span class="pill val">עד 10MB</span></div>
-        <div class="fv-guard-row"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg></span><span class="gs">אנטי־סטיקר<small>מדבקות חסומות בקבוצה זו</small></span><span class="pill off">כבוי</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== MID-PAGE DOWNLOAD BAND ===== -->
-  <div class="cta-band">
-    <div class="wrap-wide cta-band-in">
-      <h3>שלוש מערכות מאחוריכם. עוד שלוש לפניכם.<small>או פשוט להוריד עכשיו ולגלות את כולן מהטלפון — גרסה 1.28.5, חינמי לתמיד.</small></h3>
-      <a class="btn btn-white" href="https://github.com/Hyperbot12/HyperBot/releases/latest/download/meowbot.apk">הורדת MeowBot</a>
-    </div>
-  </div>
-
-  <section class="feat flip" style="--acc:#ffd60a;--glow:rgba(255,214,10,.11);" aria-label="טריגרים חכמים">
-    <div class="feat-num" aria-hidden="true">04</div>
-    <div class="wrap-wide feat-grid">
-      <div class="feat-copy">
-        <p class="feat-tag">מערכת 04 — טריגרים חכמים</p>
-        <h3>מילה אחת — והבוט עונה לבד</h3>
-        <p>מגדירים מילה — והבוט מגיב לבד: בטקסט, תמונה, סטיקר, וידאו או שמע. לכל טריגר אפשר לקבוע היקף (בכל מקום, רק בקבוצות, רק בפרטי), <strong>חלון שעות וקולדאון</strong>, והשינויים חלים תוך שניות בלי הפעלה מחדש. יש גם מילות מעקב שמתריעות לטלפון שלכם כשהן מופיעות בצ'אט.</p>
-        <ul class="cmd-chips"><li>טריגר גלובלי</li><li>תגובות אקראיות</li><li>מילות מעקב</li><li>קולדאון</li></ul>
-      </div>
-      <div class="feat-visual">
-        <div class="fv-flow"><span class="fv-word">"מחיר"</span><span class="fv-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><span class="fv-resp">המחירון העדכני + קישור להזמנה</span></div>
-        <div class="fv-flow"><span class="fv-word">"שעות"</span><span class="fv-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><span class="fv-resp">שעות הפעילות של העסק, אוטומטית</span></div>
-        <div class="fv-flow"><span class="fv-word">"שלום"</span><span class="fv-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><span class="fv-resp">ברכה מתחלפת מבין שלוש תגובות</span></div>
-        <p class="fv-note">פעיל 08:00–22:00 · קולדאון 30 שניות · רק בקבוצות</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="feat layout-b" style="--acc:#ff375f;--glow:rgba(255,55,95,.12);" aria-label="שידורים ותזכורות">
-    <div class="feat-num" aria-hidden="true">05</div>
-    <div class="wrap-wide feat-grid">
-      <div class="feat-copy">
-        <p class="feat-tag">מערכת 05 — שידורים ותזכורות</p>
-        <h3>הודעות שיוצאות בזמן. לבד.</h3>
-        <p>הודעות מתוזמנות ותבניות מוכנות שיוצאות לקבוצות שבחרתם, תזכורות חוזרות, וברכות כניסה ופרידה אוטומטיות לחברי קבוצה. עם שעות שקט ו<strong>מצב שבת אוטומטי</strong> — הבוט יודע גם מתי לשתוק.</p>
-        <ul class="cmd-chips"><li><b>!</b>שידור</li><li><b>!</b>תזכורת</li><li>ברכות כניסה</li><li>מצב שבת</li></ul>
-      </div>
-      <div class="feat-visual">
-        <div class="fv-tl">
-          <div class="fv-tl-row"><span class="fv-time">08:00</span><span class="fv-dot"></span><span class="fv-tl-txt"><b>בוקר טוב לקבוצות</b><span>שידור מתוזמן · 4 קבוצות</span></span></div>
-          <div class="fv-tl-row"><span class="fv-time">13:00</span><span class="fv-dot"></span><span class="fv-tl-txt"><b>תזכורת: לשלוח את הדוח</b><span>תזכורת חוזרת · כל יום</span></span></div>
-          <div class="fv-tl-row"><span class="fv-time">18:30</span><span class="fv-dot"></span><span class="fv-tl-txt"><b>ברכת כניסה לחבר חדש</b><span>אוטומטי · עם כללי הקבוצה</span></span></div>
-          <div class="fv-tl-row"><span class="fv-time">22:00</span><span class="fv-dot" style="background:#48484a;box-shadow:none;"></span><span class="fv-tl-txt"><b>שעות שקט מתחילות</b><span>הבוט שותק עד הבוקר</span></span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="feat flip layout-c" style="--acc:#0a84ff;--glow:rgba(10,132,255,.13);" aria-label="פרופילי בוט">
-    <div class="feat-num" aria-hidden="true">06</div>
-    <div class="wrap-wide feat-grid">
-      <div class="feat-copy">
-        <p class="feat-tag">מערכת 06 — פרופילי בוט</p>
-        <h3>כמה בוטים. אפליקציה אחת.</h3>
-        <p>פרופילי בוט נפרדים למספרים שונים, שלושה מצבי עבודה — <strong>עצמי, מורשים או ציבורי</strong> — ורשימת מורשים וחסומים שמנהלים מהאפליקציה. גרסה חדשה יצאה? העדכון מוצע בתוך האפליקציה עצמה, בלי לחזור לאתר.</p>
-        <ul class="cmd-chips"><li>פרופילים מרובים</li><li>מצב מורשים</li><li>עדכון מובנה</li><li>עברית / English</li></ul>
-      </div>
-      <div class="feat-visual">
-        <div class="fv-prof"><span class="fv-ava" style="background:#25d366;">א</span><span class="pn">הבוט האישי<small>המספר הראשי · עברית</small></span><span class="pill on">מורשים</span><span class="dotlive"></span></div>
-        <div class="fv-prof"><span class="fv-ava" style="background:#64d2ff;">ע</span><span class="pn">בוט העבודה<small>לקבוצות העבודה בלבד</small></span><span class="pill on">ציבורי</span><span class="dotlive"></span></div>
-        <div class="fv-prof"><span class="fv-ava" style="background:#ffd60a;">מ</span><span class="pn">בוט המשפחה<small>מצב עצמי · שעות שקט בלילה</small></span><span class="pill val">עצמי</span><span class="dotlive off"></span></div>
-        <p class="fv-note">מחליפים פרופיל ממסך הבית — בלי להתקין מחדש</p>
-      </div>
-    </div>
-  </section>
-
-<!-- ===== LIVE DEMO — WHATSAPP REPLICA ===== -->
-  <section class="demo-sec sec-dark" id="demo">
-    <div class="wrap-wide">
-      <div class="demo-grid">
-        <div class="demo-copy">
-          <p class="eyebrow">הדגמה חיה</p>
-          <h2 class="display">אל תקראו עליו.<br />דברו איתו.</h2>
-          <p>זה העתק של חוויית הוואטסאפ האמיתית: כתבו <strong>!עזרה</strong> או הקישו על כפתור התפריט שבתוך ההודעה — ייפתח גיליון הקטגוריות בדיוק כמו בבוט עצמו. בחרו קטגוריה, ואז פקודה, והבוט יבצע אותה בצ'אט. כל 100 הפקודות כאן; רק השרת מאחוריהן נשאר באפליקציה.</p>
-          <p class="demo-tag">הדגמה אינטראקטיבית — המספרים והתשובות שתראו כאן הם נתוני הדגמה להמחשה, לא נתוני שימוש אמיתיים</p>
-          <div class="try-chips" id="tryChips">
-            <button type="button" data-cmd="!עזרה">!עזרה — התפריט</button>
-            <button type="button" data-cmd="!סטטוס">!סטטוס</button>
-            <button type="button" data-cmd="!סטיקר">!סטיקר</button>
-            <button type="button" data-cmd="!יוטיוב">!יוטיוב</button>
-            <button type="button" data-cmd="!שאל מה השעה בטוקיו?">!שאל</button>
-            <button type="button" data-cmd="!מזג">!מזג</button>
-          </div>
-          <p class="fine" style="margin-top:20px;">אפשר גם פשוט להקליד כל פקודה בתיבת ההודעה של הטלפון — בדיוק כמו בוואטסאפ.</p>
-        </div>
-
-        <div class="wa-phone" id="waPhone">
-          <div class="wa-statusbar" aria-hidden="true">
-            <span data-clock>12:34</span>
-            <span class="sb-icons">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 17h3v4H2zM7 13h3v8H7zM12 9h3v12h-3zM17 5h3v16h-3z"/></svg>
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 6C8.5 6 5.2 7.4 2.7 9.9l2 2C6.7 9.9 9.3 8.9 12 8.9s5.3 1 7.3 3l2-2C18.8 7.4 15.5 6 12 6zm0 5.4c-1.9 0-3.7.7-5 2l2 2c.8-.8 1.9-1.2 3-1.2s2.2.4 3 1.2l2-2c-1.3-1.3-3.1-2-5-2zm0 5.4-2.1 2.1L12 21l2.1-2.1L12 16.8z"/></svg>
-              <svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="20" height="9" rx="2"/><rect x="4.5" y="10.5" width="12" height="4" rx="1" fill="currentColor" stroke="none"/><path d="M25 11v3"/></svg>
-            </span>
-          </div>
-          <div class="wa-head">
-            <span class="back" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleX(-1)"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
-            <span class="avatar" aria-hidden="true">
-              <svg viewBox="0 0 48 48" fill="#0a2e14" aria-hidden="true"><path d="M10 6l7 7h14l7-7 2 12c2.6 1.8 4 4.4 4 8 0 8-6.7 12-20 12S4 34 4 26c0-3.6 1.4-6.2 4-8l2-12z"/><circle cx="17" cy="26" r="3.2" fill="#34c759"/><circle cx="31" cy="26" r="3.2" fill="#34c759"/><rect x="18" y="32" width="12" height="3" rx="1.5" fill="#34c759"/></svg>
-            </span>
-            <div class="who"><b>MeowBot</b><span>מחובר</span></div>
-            <span class="hicon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg></span>
-            <span class="hicon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.9 15.9 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.4.6 3.6a1 1 0 0 1-.25 1z"/></svg></span>
-            <span class="hicon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span>
-          </div>
-
-          <div class="wa-body" id="waBody" aria-live="polite">
-            <div class="wa-date">היום</div>
-          </div>
-
-          <form class="wa-bar" id="waForm">
-            <div class="wa-pill">
-              <span class="picon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.1 2.1 1.7 3.5 1.7s2.6-.6 3.5-1.7"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg></span>
-              <input id="waInput" type="text" placeholder="הודעה" aria-label="כתיבת הודעה לבוט" autocomplete="off" />
-              <span class="picon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(45deg)"><path d="M21.4 11.05 12.4 2.05a2 2 0 0 0-2.83 0L2.6 9.02a4 4 0 1 0 5.66 5.66l6.97-6.97"/><path d="m15.9 5.6-6.97 6.97a2 2 0 1 0 2.83 2.83l7.78-7.78"/></svg></span>
-              <span class="picon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
-            </div>
-            <button class="wa-send" type="submit" aria-label="שליחת הודעה">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21.8 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg>
-            </button>
-          </form>
-
-          <div class="wa-sheet-wrap" id="waSheetWrap">
-            <div class="wa-sheet" role="dialog" aria-modal="false" aria-label="תפריט בחירה של הבוט">
-              <div class="wa-sheet-grab" aria-hidden="true"></div>
-              <div class="wa-sheet-head"><b id="waSheetTitle">תפריט הפקודות</b><span id="waSheetSub">MeowBot · בחרו מהרשימה</span></div>
-              <div id="waSheetBody"></div>
-              <button type="button" class="wa-sheet-close" id="waSheetClose">ביטול</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-<!-- ===== SCREENS ===== -->
-  <section id="screens">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">האפליקציה מבפנים</p>
-        <h2 class="display">שישה מסכים.<br />אפס קוד.</h2>
-        <p>כל השליטה בבוט קורית כאן — לא בטרמינל ולא בעריכת קבצים. דפדפו בין המסכים בהחלקה, בחרו מסך בבקר המפולח, או דלגו עם החצים.</p>
-      </div>
-
-      <div class="screen-tabs" id="screenTabs" role="tablist" aria-label="מסכי האפליקציה"></div>
-
-      <div class="screen-stage">
-        <div class="screen-phone gal-phone">
-          <div class="shot-view" id="shotView">
-            <img id="screenImg" src="assets/shots/shot-043130.jpg?v=2" alt="צילום מסך של אפליקציית MeowBot — מסך בית" />
-          </div>
-          <button class="gal-arrow gal-up" id="galUp" aria-label="גלול למעלה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>
-          <button class="gal-arrow gal-down" id="galDown" aria-label="גלול למטה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
-        </div>
-        <div class="screen-cap">
-          <h3 id="screenTitle"></h3>
-          <p id="screenDesc"></p>
-          <p class="gallery-hint"><span class="pulse" aria-hidden="true"></span> גללו למעלה ולמטה בתוך הטלפון — כמו באפליקציה האמיתית</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-<!-- ===== INSTALL ===== -->
-  <section class="sec-gray" id="install">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">התקנה</p>
-        <h2 class="display">מההורדה לבוט חי.<br />ארבעה צעדים.</h2>
-        <p>אין הרשמה, אין שרת להקים, אין מחשב. טלפון אנדרואיד ומספר וואטסאפ — זה כל מה שצריך.</p>
-      </div>
-      <div class="steps">
-        <div class="step">
-          <div class="sn">1</div>
-          <h3>מורידים את ה־APK</h3>
-          <p>מהכפתור כאן למטה — תמיד הגרסה האחרונה, ישירות מהגיטהאב הרשמי של הפרויקט.</p>
-        </div>
-        <div class="step">
-          <div class="sn">2</div>
-          <h3>מתקינים ומאשרים</h3>
-          <p>אנדרואיד יבקש לאשר התקנה מהדפדפן כי האפליקציה לא בחנות. מאשרים — וממשיכים.</p>
-        </div>
-        <div class="step">
-          <div class="sn">3</div>
-          <h3>מצמדים עם קוד</h3>
-          <p>מכניסים באפליקציה את מספר הוואטסאפ של הבוט ומקבלים קוד צימוד. בוואטסאפ: הגדרות ← מכשירים מקושרים ← קישור מכשיר ← קישור עם מספר טלפון.</p>
-        </div>
-        <div class="step">
-          <div class="sn">4</div>
-          <h3>בוחרים מצב — ועליתם לאוויר</h3>
-          <p>עצמי, מורשים או ציבורי. מהרגע הזה הבוט מחובר ועונה לפקודות, 24/7, מהטלפון שלכם.</p>
-        </div>
-      </div>
-      <div class="install-cta">
-        <a class="btn btn-blue" href="https://github.com/Hyperbot12/HyperBot/releases/latest/download/meowbot.apk">הורדת MeowBot לאנדרואיד</a>
-      </div>
-    </div>
-  </section>
-
-<!-- ===== NOTE + FINAL ===== -->
-  <section>
-    <div class="wrap">
-      <div class="note">
-        <span class="ic" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+  <header class="site-header">
+    <div class="wrap header-in">
+      <a class="brand" href="#top" aria-label="MeowBot — חזרה לראש הדף">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14v10H5z"/><path d="M9 8V5h6v3M9 13h.01M15 13h.01M9.5 16h5"/></svg>
         </span>
-        <div>
-          <h3>לפני שמתחילים, בכנות</h3>
-          <p>MeowBot הוא פרויקט עצמאי, בלי קשר לוואטסאפ או למטא. אוטומציה של וואטסאפ עלולה לגרום להגבלת המספר — לכן מומלץ להריץ את הבוט על <strong>מספר שאתם יכולים לוותר עליו</strong>, ולא להשתמש בו לספאם. וטיפ קטן: קישור ההורדה הרשמי מופיע תמיד בתפריט ה־<strong>!עזרה</strong> של הבוט עצמו — אל תקבלו חיקויים ממקורות אחרים.</p>
-        </div>
-      </div>
-
-      <div class="final">
-        <h2 class="display">תנו לוואטסאפ<br />לעבוד בשבילכם.</h2>
-        <p>בוט אחד, בתוך הטלפון, בלי שרתים ובלי מנויים. ההתקנה לוקחת דקות — והוא נשאר.</p>
-        <div class="hero-cta">
-          <a class="btn btn-blue" href="https://github.com/Hyperbot12/HyperBot/releases/latest/download/meowbot.apk">הורידו את MeowBot — גרסה 1.28.5</a>
-        </div>
-        <div class="final-links">
-          <a class="link" href="https://github.com/Hyperbot12/HyperBot/releases" target="_blank" rel="noopener">כל הגרסאות</a>
-          <a class="link" href="https://github.com/Hyperbot12/HyperBot" target="_blank" rel="noopener">הפרויקט בגיטהאב</a>
-          <a class="link" href="https://github.com/Hyperbot12/HyperBot/releases/tag/v1.28.5" target="_blank" rel="noopener">מה חדש ב־1.28.5</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-</main>
-
-<footer>
-  <div class="wrap foot-in">
-    <p class="foot-note">1. MeowBot הוא פרויקט עצמאי ואינו קשור ל־WhatsApp LLC או ל־Meta. האפליקציה מיועדת לאנדרואיד 8 ומעלה. זמינות הבוט תלויה בכך שהטלפון דולק ומחובר לרשת.<br />2. עיצוב גרסה זו נבנה לפי עקרונות ה־Human Interface Guidelines של Apple — לימוד עיצובי בלבד, ללא כל קשר ל־Apple Inc.</p>
-    <div class="foot-row">
-      <span>MeowBot — בוט וואטסאפ באפליקציית אנדרואיד אחת. חינמי לתמיד.</span>
-      <nav aria-label="קישורי תחתית">
-        <a href="#caps">יכולות</a>
-        <a href="#demo">הדגמה</a>
+        <span>MeowBot<small>גרסה 1.29.0 · אנדרואיד</small></span>
+      </a>
+      <nav class="main-nav" aria-label="ניווט ראשי">
+        <a href="#capabilities">יכולות</a>
+        <a href="#trust">אמון ואבטחה</a>
         <a href="#install">התקנה</a>
-        <a href="https://github.com/Hyperbot12/HyperBot" target="_blank" rel="noopener">GitHub</a>
+        <a href="#faq">שאלות</a>
       </nav>
+      <a class="btn small" href="https://github.com/Hyperbot12/HyperBot/releases/download/v1.29.0/meowbot.apk" rel="noopener noreferrer">
+        הורדת APK
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg>
+      </a>
     </div>
+  </header>
+
+  <main id="main">
+    <div class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">בוט וואטסאפ שרץ בטלפון שלכם</p>
+          <h1>אוטומציה. <span class="signal">בשליטתך.</span></h1>
+          <p class="hero-lead">MeowBot הופך מספר וואטסאפ לבוט מלא עם <strong>108 פקודות</strong>: מדיה, AI עם המפתח שלכם, הגנות קבוצה, טריגרים, שידורים, תזכורות ופרופילים. שישה מסכי שליטה, מנוע מקומי במכשיר, בלי מחשב ובלי שרת מתווך של MeowBot.</p>
+          <div class="hero-actions">
+            <a class="btn" href="https://github.com/Hyperbot12/HyperBot/releases/download/v1.29.0/meowbot.apk" rel="noopener noreferrer">
+              הורדת MeowBot 1.29.0
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg>
+            </a>
+            <a class="btn secondary" href="#capabilities">לראות מה הוא עושה</a>
+          </div>
+          <p class="hero-note">קובץ APK רשמי מ־GitHub. לא דרך Play Store — לכן חשוב להוריד רק מהקישור כאן.</p>
+          <div class="hero-facts" aria-label="עובדות מרכזיות">
+            <div class="hero-fact"><strong>108</strong><span>פקודות מובנות במנוע</span></div>
+            <div class="hero-fact"><strong>6</strong><span>מסכי שליטה: בית עד הגדרות</span></div>
+            <div class="hero-fact"><strong>1</strong><span>מכשיר אנדרואיד שמריץ את הבוט</span></div>
+          </div>
+        </div>
+
+        <div class="phone" aria-label="הדגמת ממשק MeowBot">
+          <div class="phone-top">
+            <div class="phone-status">
+              <span class="connected">מחובר</span>
+              <span>MeowBot 1.29.0</span>
+            </div>
+            <h2>חדר הבקרה</h2>
+            <p class="phone-subtitle">הודעה נכנסת, הבוט מכין פעולה, ואתם מאשרים לפני שליחה.</p>
+          </div>
+
+          <div class="demo">
+            <div class="demo-label"><span>הדגמה אינטראקטיבית</span><span>נתוני דוגמה</span></div>
+            <ol class="steps" aria-label="שלבי ההדגמה">
+              <li data-step-label="0" class="current">נכנסה</li>
+              <li data-step-label="1">הבוט עובד</li>
+              <li data-step-label="2">אישור</li>
+              <li data-step-label="3">הושלם</li>
+            </ol>
+
+            <div class="task-card">
+              <div class="task-row">
+                <span class="task-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></span>
+                <div>
+                  <div class="task-kicker">הודעה נכנסת</div>
+                  <p class="task-text">אפשר לקבל את המחירון המעודכן?</p>
+                </div>
+              </div>
+
+              <div class="task-row" id="workingRow" hidden>
+                <span class="task-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>
+                <div>
+                  <div class="task-kicker">הבוט עובד</div>
+                  <p class="task-text">מאתר את המחירון ומנסח תשובה קצרה.</p>
+                  <div class="working-bar" aria-hidden="true"><span></span></div>
+                </div>
+              </div>
+
+              <div class="draft" id="draftBox" hidden>
+                <div class="task-kicker">טיוטה ממתינה לאישור</div>
+                <p id="draftText">בטח. הנה המחירון המעודכן. אם צריך גרסה לפריט מסוים, כתבו לי את שמו.</p>
+                <div class="draft-actions">
+                  <button class="phone-btn primary" id="approveBtn" type="button">אישור ושליחה</button>
+                  <button class="phone-btn" id="editBtn" type="button" aria-expanded="false" aria-controls="editBox">עריכה</button>
+                </div>
+                <div class="edit-box" id="editBox" hidden>
+                  <label for="draftEditor">עריכת הטיוטה</label>
+                  <textarea id="draftEditor"></textarea>
+                  <div class="draft-actions">
+                    <button class="phone-btn primary" id="saveEditBtn" type="button">שמירת עריכה</button>
+                    <button class="phone-btn" id="cancelEditBtn" type="button">ביטול</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sent-row" id="sentRow" hidden>
+                <span class="task-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>
+                <div>
+                  <div class="task-kicker">נשלח והושלם</div>
+                  <p class="task-text">התשובה והמחירון יצאו לשיחה.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="demo-controls">
+              <button class="phone-btn" id="replayBtn" type="button">הפעלה מחדש</button>
+              <button class="phone-btn" id="nextBtn" type="button">שלב הבא</button>
+            </div>
+            <p class="demo-status" id="demoStatus" role="status" aria-live="polite">ההודעה התקבלה. הבוט יתחיל לעבוד מיד.</p>
+          </div>
+
+          <nav class="phone-nav" aria-label="מסכי האפליקציה בהדגמה">
+            <span class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 8-7 8 7v9H4z"/></svg>בית</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0"/><circle cx="12" cy="15" r="2"/></svg>שידורים</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 8-11h-6z"/></svg>טריגרים</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c1-4 4-6 6-6s5 2 6 6M15 15c3 0 5 2 6 5"/></svg>קבוצות</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21c1-5 4-7 7-7s6 2 7 7"/></svg>אנשים</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/></svg>הגדרות</span>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <section id="capabilities">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-number">01 / יכולות</div>
+          <div>
+            <h2>שישה מסכים. שליטה מלאה.</h2>
+            <p>לא תפריט נסתר ולא קובץ הגדרות. כל מערכת נמצאת במקום שלה, עם סטטוס ברור ופעולה הבאה ברורה.</p>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <div class="tab-list" role="tablist" aria-label="מסכי MeowBot">
+            <button class="tab" id="tab-home" role="tab" aria-selected="true" aria-controls="panel-home" type="button">בית</button>
+            <button class="tab" id="tab-broadcasts" role="tab" aria-selected="false" aria-controls="panel-broadcasts" tabindex="-1" type="button">שידורים</button>
+            <button class="tab" id="tab-triggers" role="tab" aria-selected="false" aria-controls="panel-triggers" tabindex="-1" type="button">טריגרים</button>
+            <button class="tab" id="tab-groups" role="tab" aria-selected="false" aria-controls="panel-groups" tabindex="-1" type="button">קבוצות</button>
+            <button class="tab" id="tab-people" role="tab" aria-selected="false" aria-controls="panel-people" tabindex="-1" type="button">אנשים</button>
+            <button class="tab" id="tab-settings" role="tab" aria-selected="false" aria-controls="panel-settings" tabindex="-1" type="button">הגדרות</button>
+          </div>
+
+          <div class="tab-panel" id="panel-home" role="tabpanel" aria-labelledby="tab-home" tabindex="0">
+            <div class="panel-grid">
+              <div><h3>הבוט במבט אחד</h3><p class="lead">חיבור, מצב עבודה, פרופיל פעיל ופעילות היום — בלי לנחש אם המנוע חי.</p></div>
+              <ul class="feature-list">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>סטטוס במילים</strong><span>מחובר, ממתין או מנותק — לא רק נקודה צבעונית.</span></div></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>פרופילי בוט</strong><span>מעבר בין פרופילים למספרים ולשימושים שונים מהמסך הראשי.</span></div></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>מצבי עבודה</strong><span>עצמי, מורשים או ציבורי, לפי מי שרשאי להפעיל פקודות.</span></div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="panel-broadcasts" role="tabpanel" aria-labelledby="tab-broadcasts" tabindex="0" hidden>
+            <div class="panel-grid">
+              <div><h3>הודעות בזמן הנכון</h3><p class="lead">שידור מיידי או מתוזמן, תבניות ותזכורות — בלי להעתיק אותה הודעה שוב ושוב.</p></div>
+              <ul class="feature-list">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>שידורים לקבוצות נבחרות</strong><span>בוחרים יעד ותוכן, ושולחים מיד או בשעה שנקבעה.</span></div></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>תזכורות</strong><span>חד־פעמיות או חוזרות, עם כפתורים כשצריך תגובה מהירה.</span></div></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>שעות שקט ומצב שבת</strong><span>הבוט יודע גם מתי לא לשלוח.</span></div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="panel-triggers" role="tabpanel" aria-labelledby="tab-triggers" tabindex="0" hidden>
+            <div class="panel-grid">
+              <div><h3>מילה פנימה. תגובה החוצה.</h3><p class="lead">מגדירים מילת מפתח ותגובה בטקסט או במדיה, עם גבולות ברורים לכל טריגר.</p></div>
+              <ul class="feature-list">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>היקף מדויק</strong><span>בכל מקום, רק בקבוצות או רק בשיחות פרטיות.</span></div></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>שעות וקולדאון</strong><span>חלון פעילות והמתנה בין הפעלות כדי למנוע הצפה.</span></div></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>מילות מעקב</strong><span>התראה כשמילה חשובה מופיעה בשיחה.</span></div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="panel-groups" role="tabpanel" aria-labelledby="tab-groups" tabindex="0" hidden>
+            <div class="panel-grid">
+              <div><h3>הגנה נפרדת לכל קבוצה</h3><p class="lead">קבוצת משפחה וקבוצת עבודה לא צריכות אותם כללים. מגדירים לכל אחת את הרמה המתאימה.</p></div>
+              <ul class="feature-list">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>אנטי־לינק, מילים, הצפה וסטיקרים</strong><span>הגנות קבוצה שניתן להפעיל בנפרד.</span></div></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>אנטי־מחיקה</strong><span>הודעה שנמחקה יכולה להתפרסם מחדש לפי הגדרת הקבוצה.</span></div></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>מגבלות מדיה</strong><span>שליטה בקבצים כבדים ובמדיה של צפייה חד־פעמית לפי ההגדרות.</span></div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="panel-people" role="tabpanel" aria-labelledby="tab-people" tabindex="0" hidden>
+            <div class="panel-grid">
+              <div><h3>מי רשאי. מי לא.</h3><p class="lead">מורשים, חסומים והרשאות אישיות במקום אחד, עם ייבוא אנשי קשר מהטלפון כשמאשרים את ההרשאה.</p></div>
+              <ul class="feature-list">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>רמות הרשאה</strong><span>מלא, רגיל או כיף — לפי האדם והצורך.</span></div></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>הערות לאנשי קשר</strong><span>הקשר קצר ליד האדם, בלי לחפש בשיחות ישנות.</span></div></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>חסימה ברורה</strong><span>מי שחסום לא מפעיל את הבוט.</span></div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" tabindex="0" hidden>
+            <div class="panel-grid">
+              <div><h3>בלי לגעת בקוד</h3><p class="lead">שפה, מצב עבודה, מפתח AI, גיבוי, עדכונים והרשאות — עם הסבר ליד כל בחירה חשובה.</p></div>
+              <ul class="feature-list">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>AI עם המפתח שלכם</strong><span>מכניסים מפתח אישי; הבקשות יוצאות מהטלפון אל ספק ה־AI.</span></div></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>גיבוי ועדכונים</strong><span>גיבוי מוצפן בסיסמה ועדכוני APK מאומתים לפי מקור וחתימה.</span></div></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>נעילת אפליקציה אופציונלית</strong><span>שכבת הגנה נוספת כשמישהו אחר מחזיק את הטלפון.</span></div></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="command-row" aria-label="דוגמאות לפקודות">
+          <span class="command">!עזרה</span><span class="command">!יוטיוב</span><span class="command">!טיקטוק</span>
+          <span class="command">!סטיקר</span><span class="command">!שאל</span><span class="command">!סכם</span>
+          <span class="command">!תזכורת</span><span class="command">!שידור</span><span class="command">!אנטילינק</span>
+        </div>
+
+        <div class="capability-strip">
+          <article class="capability"><div class="num">01</div><h3>מדיה בתוך השיחה</h3><p>הורדות, המרות ומדבקות בפקודה, בלי אתרי צד שלישי מפוקפקים.</p></article>
+          <article class="capability"><div class="num">02</div><h3>AI בלי מתווך שלנו</h3><p>שאלות, סיכומים ותמונות עם מפתח אישי. התוכן שנשלח מעובד אצל ספק ה־AI.</p></article>
+          <article class="capability"><div class="num">03</div><h3>הגנות שעובדות לבד</h3><p>כללים נפרדים לכל קבוצה, בלי לשבת ולמחוק ידנית.</p></article>
+          <article class="capability"><div class="num">04</div><h3>פרופילים ותזמון</h3><p>מספרים, מצבי עבודה, שידורים ותזכורות מאותה אפליקציה.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust" id="trust">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-number">02 / אמון</div>
+          <div>
+            <h2>יודעים לאן המידע הולך.</h2>
+            <p>בלי סיסמאות ריקות. המנוע והסשן נשארים במכשיר, וכל חיבור חיצוני מוסבר לפני שמפעילים אותו.</p>
+          </div>
+        </div>
+
+        <ol class="flow" aria-label="תרשים זרימת נתונים">
+          <li class="node"><strong>וואטסאפ</strong><span>הודעות ופקודות מגיעות לחשבון המקושר.</span></li>
+          <li class="arrow" aria-hidden="true">←</li>
+          <li class="node"><strong>הטלפון שלכם</strong><span>מנוע MeowBot והסשן המקומי מעבדים את הפעולה במכשיר.</span></li>
+          <li class="arrow" aria-hidden="true">←</li>
+          <li class="node optional"><strong>AI — רק אם בחרתם</strong><span>עם מפתח אישי, התוכן הדרוש נשלח ישירות לספק ה־AI ומעובד אצלו.</span></li>
+        </ol>
+
+        <div class="security-rows">
+          <article class="security-row">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <h3>גיבוי מוצפן בסיסמה</h3>
+            <p>קובץ הגיבוי מוגן בסיסמה שאתם בוחרים. בלי הסיסמה אי אפשר לשחזר אותו — שמרו אותה במקום בטוח.</p>
+          </article>
+          <article class="security-row">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+            <h3>עדכונים מאומתים</h3>
+            <p>עדכון APK נבדק לפי מקור ההורדה וחתימת האפליקציה לפני התקנה, כדי לצמצם סיכון לקובץ מתחזה.</p>
+          </article>
+          <article class="security-row">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+            <h3>סשן מקומי במכשיר</h3>
+            <p>חיבור הוואטסאפ נשמר במכשיר שבו התקנתם את MeowBot. אין שרת MeowBot שמריץ את הבוט במקומכם.</p>
+          </article>
+          <article class="security-row">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/></svg>
+            <h3>נעילה והרשאות מוסברות</h3>
+            <p>אפשר להפעיל נעילת אפליקציה. הרשאות כמו התראות, סוללה או אנשי קשר מוצגות עם הסיבה להן, כדי שתדעו מה אתם מאשרים.</p>
+          </article>
+        </div>
+
+        <div class="caution">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 9v5M12 17.5h.01"/></svg>
+          <p><strong>חשוב לדעת:</strong> MeowBot אינו מוצר של וואטסאפ או Meta ואינו מאושר על ידן. אוטומציה לא רשמית עלולה לגרום להגבלת המספר. השתמשו במספר שאתם יכולים לוותר עליו, ואל תשלחו ספאם.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-number">03 / התקנה</div>
+          <div>
+            <h2>מההורדה לבוט חי.</h2>
+            <p>ארבעה צעדים. בלי מחשב, בלי שרת ובלי להתקין כלי פיתוח.</p>
+          </div>
+        </div>
+
+        <div class="install-grid">
+          <article class="install-step"><div class="num">1</div><h3>מורידים את ה־APK</h3><p>רק מהקישור הרשמי בדף הזה לגרסה 1.29.0 ב־GitHub.</p></article>
+          <article class="install-step"><div class="num">2</div><h3>מאשרים התקנה</h3><p>אנדרואיד עשוי לבקש אישור להתקנה מהדפדפן או ממנהל הקבצים.</p></article>
+          <article class="install-step"><div class="num">3</div><h3>מקשרים מספר</h3><p>מזינים את מספר הבוט ומקבלים קוד צימוד למכשירים מקושרים בוואטסאפ.</p></article>
+          <article class="install-step"><div class="num">4</div><h3>בוחרים מצב עבודה</h3><p>עצמי, מורשים או ציבורי. מאשרים רק הרשאות שמבינים וצריכים.</p></article>
+        </div>
+
+        <div class="install-cta">
+          <a class="btn" href="https://github.com/Hyperbot12/HyperBot/releases/download/v1.29.0/meowbot.apk" rel="noopener noreferrer">הורדת MeowBot 1.29.0</a>
+          <p>אם מקור הקובץ אינו הקישור הזה — עצרו ואל תתקינו.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq" id="faq">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-number">04 / שאלות</div>
+          <div>
+            <h2>תשובות ישרות.</h2>
+            <p>על APK, Play Protect, הרשאות ופרטיות — בלי להסתיר את החלקים הפחות נוחים.</p>
+          </div>
+        </div>
+
+        <div class="faq-list">
+          <details>
+            <summary>למה מתקינים APK ולא דרך Play Store?</summary>
+            <p>MeowBot מופץ כקובץ APK רשמי מ־GitHub ואינו מוצג כאן כמאושר ב־Play Store. לכן מקור ההורדה חשוב במיוחד: השתמשו רק בקישור לגרסה 1.29.0 שמופיע בדף הזה.</p>
+          </details>
+          <details>
+            <summary>למה Play Protect עלול להזהיר?</summary>
+            <p>אפליקציות שמותקנות מחוץ ל־Play Store, במיוחד כאלה שמבקשות הרשאות רגישות או פועלות ברקע, עלולות לקבל אזהרה. אזהרה אינה הוכחה שהקובץ זדוני, אבל גם אסור להתעלם ממנה אוטומטית. ודאו שהורדתם מהקישור הרשמי, שהגרסה היא 1.29.0, ואם משהו לא תואם — אל תמשיכו.</p>
+          </details>
+          <details>
+            <summary>אילו הרשאות האפליקציה מבקשת?</summary>
+            <p>לפי הפעולה: התראות לסטטוס ולמילות מעקב, חריגת סוללה כדי שהמנוע לא ייעצר ברקע, ואנשי קשר רק אם בוחרים לייבא אותם. באפליקציה ההרשאות מוסברות לפני האישור, ואפשר לסרב לפעולה שאינה נחוצה לכם.</p>
+          </details>
+          <details>
+            <summary>איפה נשמר הסשן ומה קורה עם AI?</summary>
+            <p>הסשן והמנוע נשארים במכשיר. אם מפעילים AI עם מפתח אישי, התוכן הדרוש לבקשה נשלח מהטלפון לספק ה־AI ומעובד אצלו לפי תנאיו. אנחנו לא טוענים שכלל התקשורת מוצפנת מקצה לקצה מעבר למה שוואטסאפ והספקים עצמם מספקים.</p>
+          </details>
+          <details>
+            <summary>איך עובדים גיבוי ועדכונים?</summary>
+            <p>אפשר ליצור גיבוי מוצפן בסיסמה ולשחזר ממנו עם אותה סיסמה. עדכוני APK מאומתים לפי מקור וחתימה לפני התקנה. עדיין חשוב להוריד רק מהקישור הרשמי.</p>
+          </details>
+          <details>
+            <summary>האם המספר עלול להיחסם?</summary>
+            <p>כן. זהו לקוח אוטומציה לא רשמי, ווואטסאפ עלולה להגביל או לחסום מספרים שמפעילים אוטומציה או שולחים הודעות לא רצויות. מומלץ להשתמש במספר נפרד שאתם יכולים לוותר עליו ולא להשתמש בבוט לספאם.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final">
+      <div class="wrap final-grid">
+        <div>
+          <h2>הבוט שלכם. הטלפון שלכם.</h2>
+          <p>108 פקודות, שישה מסכי שליטה, ומנוע שרץ במכשיר. הורידו את גרסה 1.29.0 מהמקור הרשמי.</p>
+        </div>
+        <div>
+          <a class="btn" href="https://github.com/Hyperbot12/HyperBot/releases/download/v1.29.0/meowbot.apk" rel="noopener noreferrer">הורדת MeowBot לאנדרואיד</a>
+          <small>APK רשמי מ־GitHub · גרסה 1.29.0</small>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-in">
+      <p>MeowBot הוא פרויקט עצמאי ואינו קשור לוואטסאפ או ל־Meta.</p>
+      <p>גרסה 1.29.0 · 108 פקודות · ללא מעקב בדף זה</p>
+    </div>
+  </footer>
+
+  <div class="mobile-cta" role="region" aria-label="הורדת MeowBot">
+    <div><strong>MeowBot 1.29.0</strong><span>108 פקודות · APK רשמי</span></div>
+    <a class="btn" href="https://github.com/Hyperbot12/HyperBot/releases/download/v1.29.0/meowbot.apk" rel="noopener noreferrer">הורדה</a>
   </div>
-</footer>
 
-<div class="dl-bar" id="dlBar" role="region" aria-label="הורדת MeowBot">
-  <span class="dot" aria-hidden="true"></span>
-  <span class="txt">MeowBot — גרסה 1.28.5<small>חינמי לתמיד · אנדרואיד 8 ומעלה · כ־76MB</small></span>
-  <a class="btn btn-blue btn-small" href="https://github.com/Hyperbot12/HyperBot/releases/latest/download/meowbot.apk">הורדה</a>
-  <button class="dl-close" id="dlClose" type="button" aria-label="סגירת סרגל ההורדה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-</div>
+  <script>
+    (function(){
+      "use strict";
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script>
-(function(){
-  "use strict";
-
-  /* duplicate ticker content for a seamless loop */
-  var track = document.getElementById('tickerTrack');
-  if(track) track.innerHTML += track.innerHTML;
-
-  /* ---------- capabilities accordion ---------- */
-  var rows = document.querySelectorAll('.idx-row');
-  rows.forEach(function(row){
-    var btn = row.querySelector('.idx-btn');
-    var body = row.querySelector('.idx-body');
-    btn.addEventListener('click', function(){
-      var isOpen = row.classList.contains('open');
-      rows.forEach(function(r){
-        r.classList.remove('open');
-        r.querySelector('.idx-body').style.maxHeight = null;
-        r.querySelector('.idx-btn').setAttribute('aria-expanded','false');
-      });
-      if(!isOpen){
-        row.classList.add('open');
-        body.style.maxHeight = body.scrollHeight + 'px';
-        btn.setAttribute('aria-expanded','true');
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+      function selectTab(tab, focus){
+        tabs.forEach(function(item){
+          var selected = item === tab;
+          item.setAttribute('aria-selected', selected ? 'true' : 'false');
+          item.tabIndex = selected ? 0 : -1;
+          document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+        });
+        if(focus){ tab.focus(); }
       }
-    });
-  });
-  /* open the first row by default */
-  if(rows.length){
-    rows[0].classList.add('open');
-    var b0 = rows[0].querySelector('.idx-body');
-    b0.style.maxHeight = b0.scrollHeight + 'px';
-    rows[0].querySelector('.idx-btn').setAttribute('aria-expanded','true');
-  }
-
-  /* ================= screens data + interactive phones ================= */
-  var NAV = ['בית','שידורים','טריגרים','קבוצות','אנשים','הגדרות'];
-  var SCREENS = [
-    { file:'shot-043130.jpg', tab:'בית',     title:'בית — כל הבוט במבט אחד',
-      desc:'סטטוס החיבור, מצב העבודה והשפה, וכמה הודעות ופקודות הבוט טיפל בהן היום. מכאן גם מחליפים בין פרופילי בוט ומנתקים בלחיצה.',
-      fb:'מצב: מורשים · שפה: עברית · קידומת: !' },
-    { file:'shot-043133.jpg', tab:'שידורים', title:'שידורים — הודעות שיוצאות בזמן',
-      desc:'שידור מיידי או מתוזמן לקבוצות שבחרתם, עם תבניות מוכנות שחוסכות הקלדה חוזרת. מגדירים פעם אחת — והבוט שולח לבד.',
-      fb:'תזכורות מתוזמנות · תבניות · שליחה מיידית לקבוצות' },
-    { file:'shot-043136.jpg', tab:'טריגרים', title:'טריגרים — מילה פנימה, תגובה החוצה',
-      desc:'טופס יצירת טריגר: מילת מפתח, תגובה, סוג מדיה, קולדאון והיקף. כל שינוי נכנס לתוקף תוך שניות, בלי להפעיל את הבוט מחדש.',
-      fb:'מילת טריגר · תגובה · סוג מדיה · קולדאון · היקף' },
-    { file:'shot-043139.jpg', tab:'קבוצות', title:'קבוצות — הגנה נפרדת לכל קבוצה',
-      desc:'אנטי־לינק, אנטי־מחיקה, אנטי־הצפה, הגבלת גודל קבצים ועוד — כל קבוצה מקבלת את רמת ההגנה שמתאימה לה, וקבוצות מועדפות נשמרות למעלה.',
-      fb:'אנטי־לינק · אנטי־מילים · אנטי־פייק · אנטי־סטיקר · אנטי־הצפה' },
-    { file:'shot-043141.jpg', tab:'אנשים', title:'אנשים — מי רשאי, מי חסום',
-      desc:'רשימת המורשים להשתמש בבוט, חסומים, ובעלים. במצב "מורשים" רק מי שברשימה מקבל מענה — כל השאר פשוט לא קיימים מבחינת הבוט.',
-      fb:'מורשים · חסומים · בעלים — ניהול מלא מהמסך' },
-    { file:'shot-043143.jpg', tab:'הגדרות', title:'הגדרות — בלי לגעת בקוד',
-      desc:'שפה, מצב עבודה, שעות שקט ומצב שבת, מפתח AI ועדכוני גרסה. כל מה שפעם דרש עריכת קבצים — נמצא כאן, במסך אחד.',
-      fb:'מצב פעולה · שפת הבוט · שפת האפליקציה · קידומת פקודות' }
-  ];
-
-  var currentScreen = 0;
-  var tabsEl = document.getElementById('screenTabs');
-  var capT = document.getElementById('screenTitle');
-  var capD = document.getElementById('screenDesc');
-
-  SCREENS.forEach(function(s, i){
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'screen-tab' + (i === 0 ? ' active' : '');
-    b.setAttribute('role','tab');
-    b.innerHTML = '<span class="n">0' + (i + 1) + '</span><span class="t"></span>';
-    b.querySelector('.t').textContent = s.tab;
-    b.addEventListener('click', function(){ window.galGo(i); });
-    tabsEl.appendChild(b);
-  });
-
-  /* ============ vertical screenshot gallery ============ */
-  (function(){
-    var view = document.getElementById('shotView');
-    var img = document.getElementById('screenImg');
-    var SHOTV = '?v=2';
-    /* preload all screenshots */
-    SCREENS.forEach(function(s){ var im = new Image(); im.src = 'assets/shots/' + s.file + SHOTV; });
-    function go(i){
-      i = (i + SCREENS.length) % SCREENS.length;
-      var s = SCREENS[i];
-      tabsEl.querySelectorAll('.screen-tab').forEach(function(t, j){ t.classList.toggle('active', j === i); });
-      capT.textContent = s.title;
-      capD.textContent = s.desc;
-      img.classList.add('fading');
-      setTimeout(function(){
-        img.src = 'assets/shots/' + s.file + SHOTV;
-        img.alt = 'צילום מסך של אפליקציית MeowBot — מסך ' + s.tab;
-        view.scrollTop = 0;
-        img.classList.remove('fading');
-      }, 160);
-    }
-    window.galGo = go;
-    function page(d){
-      view.scrollBy({top: d * view.clientHeight * 0.75, behavior: 'smooth'});
-    }
-    document.getElementById('galUp').addEventListener('click', function(){ page(-1); });
-    document.getElementById('galDown').addEventListener('click', function(){ page(1); });
-    capT.textContent = SCREENS[0].title;
-    capD.textContent = SCREENS[0].desc;
-  })();
-
-  function toastIn(phoneEl, text){
-    var t = phoneEl.querySelector('[data-toast]');
-    if(!t) return;
-    t.textContent = text;
-    t.classList.add('show');
-    clearTimeout(t._h);
-    t._h = setTimeout(function(){ t.classList.remove('show'); }, 1600);
-  }
-
-  function setScreen(i, sourcePhone){
-    var s = SCREENS[i];
-    var same = (i === currentScreen);
-    currentScreen = i;
-    document.querySelectorAll('[data-phone]').forEach(function(phone){
-      phone.classList.remove('untouched');
-      var img = phone.querySelector('[data-shot]');
-      var fbDesc = phone.querySelector('[data-fb-desc]');
-      if(fbDesc) fbDesc.textContent = s.fb;
-      phone.querySelectorAll('[data-hotspots="nav"] button').forEach(function(btn, j){
-        btn.classList.toggle('current', j === i);
-        btn.setAttribute('aria-current', j === i ? 'true' : 'false');
+      tabs.forEach(function(tab, index){
+        tab.addEventListener('click', function(){ selectTab(tab, false); });
+        tab.addEventListener('keydown', function(event){
+          var next = null;
+          if(event.key === 'ArrowLeft'){ next = tabs[(index + 1) % tabs.length]; }
+          if(event.key === 'ArrowRight'){ next = tabs[(index - 1 + tabs.length) % tabs.length]; }
+          if(event.key === 'Home'){ next = tabs[0]; }
+          if(event.key === 'End'){ next = tabs[tabs.length - 1]; }
+          if(next){ event.preventDefault(); selectTab(next, true); }
+        });
       });
-      var quick = phone.querySelector('[data-hotspots="quick"]');
-      if(quick) quick.style.display = (i === 0) ? '' : 'none';
-      if(!phone.classList.contains('img-broken') && img){
-        if(!same){
-          img.classList.add('fading');
-          setTimeout(function(){
-            img.src = 'assets/shots/' + s.file + '?v=2';
-            img.alt = 'צילום מסך של אפליקציית MeowBot — מסך ' + s.tab;
-            img.classList.remove('fading');
-          }, 170);
-        } else {
-          img.src = 'assets/shots/' + s.file + '?v=2';
-          img.alt = 'צילום מסך של אפליקציית MeowBot — מסך ' + s.tab;
+
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var state = 0;
+      var timers = [];
+      var defaultDraft = 'בטח. הנה המחירון המעודכן. אם צריך גרסה לפריט מסוים, כתבו לי את שמו.';
+      var workingRow = document.getElementById('workingRow');
+      var draftBox = document.getElementById('draftBox');
+      var sentRow = document.getElementById('sentRow');
+      var draftText = document.getElementById('draftText');
+      var draftEditor = document.getElementById('draftEditor');
+      var editBox = document.getElementById('editBox');
+      var editBtn = document.getElementById('editBtn');
+      var nextBtn = document.getElementById('nextBtn');
+      var status = document.getElementById('demoStatus');
+      var labels = Array.prototype.slice.call(document.querySelectorAll('[data-step-label]'));
+
+      function clearTimers(){
+        timers.forEach(function(timer){ window.clearTimeout(timer); });
+        timers = [];
+      }
+      function render(){
+        workingRow.hidden = state < 1;
+        draftBox.hidden = state !== 2;
+        sentRow.hidden = state !== 3;
+        labels.forEach(function(label, index){
+          label.classList.toggle('done', index < state);
+          label.classList.toggle('current', index === state);
+          if(index === state){ label.setAttribute('aria-current', 'step'); }
+          else{ label.removeAttribute('aria-current'); }
+        });
+        nextBtn.disabled = state >= 2;
+        nextBtn.textContent = state === 2 ? 'ממתין לאישור' : (state === 3 ? 'הושלם' : 'שלב הבא');
+      }
+      function setState(next, message){
+        state = next;
+        render();
+        status.textContent = message;
+      }
+      function advance(){
+        if(state === 0){
+          setState(1, 'הבוט עובד: מאתר את המחירון ומנסח תשובה.');
+          if(!reducedMotion){
+            timers.push(window.setTimeout(function(){
+              if(state === 1){ setState(2, 'הטיוטה מוכנה וממתינה לאישור או לעריכה.'); }
+            }, 1700));
+          }
+        }else if(state === 1){
+          clearTimers();
+          setState(2, 'הטיוטה מוכנה וממתינה לאישור או לעריכה.');
         }
       }
-      if(sourcePhone === phone){
-        toastIn(phone, same ? ('אתם כבר במסך ' + s.tab) : ('עוברים למסך ' + s.tab + '…'));
+      function replay(){
+        clearTimers();
+        draftText.textContent = defaultDraft;
+        draftEditor.value = defaultDraft;
+        editBox.hidden = true;
+        editBtn.setAttribute('aria-expanded', 'false');
+        setState(0, 'ההודעה התקבלה. הבוט יתחיל לעבוד מיד.');
+        if(!reducedMotion){
+          timers.push(window.setTimeout(function(){
+            if(state === 0){ advance(); }
+          }, 850));
+        }
       }
-    });
-  }
 
-  /* build the in-screenshot hotspots on every live phone */
-  document.querySelectorAll('[data-phone]').forEach(function(phone){
-    var img = phone.querySelector('[data-shot]');
-    if(img){
-      img.addEventListener('error', function(){ phone.classList.add('img-broken'); });
-      if(img.complete && img.naturalWidth === 0 && img.src) phone.classList.add('img-broken');
-    }
-    var nav = phone.querySelector('[data-hotspots="nav"]');
-    NAV.forEach(function(label, i){
-      var b = document.createElement('button');
-      b.type = 'button';
-      /* physical layout inside the screenshot (RTL): בית rightmost → הגדרות leftmost.
-         Measured on the 1080×2202 shots: bottom bar occupies y ≈ 89.5%–100%, six equal tabs. */
-      b.style.right = (i * 16.6667) + '%';
-      b.style.top = '0'; b.style.width = '16.6667%'; b.style.height = '100%';
-      b.setAttribute('aria-label', 'מעבר למסך ' + label + ' באפליקציה');
-      if(i === 0){ b.classList.add('current'); b.setAttribute('aria-current','true'); }
-      b.innerHTML = '<span class="hs-tip"></span>';
-      b.querySelector('.hs-tip').textContent = label;
-      b.addEventListener('click', function(){ setScreen(i, phone); });
-      nav.appendChild(b);
-    });
-    var quick = phone.querySelector('[data-hotspots="quick"]');
-    if(quick){
-      /* Home-screen shortcut tiles (only exist on the בית screenshot):
-         y ≈ 53.6%–63.6%; x measured per tile on the real shot. */
-      var tiles = [
-        { i:1, left:76.9 }, { i:2, left:58.8 }, { i:3, left:40.7 }, { i:4, left:22.7 }, { i:5, left:4.6 }
-      ];
-      tiles.forEach(function(t){
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.style.left = t.left + '%'; b.style.top = '53.6%'; b.style.width = '16.3%'; b.style.height = '10%';
-        b.setAttribute('aria-label', 'קיצור דרך ממסך הבית למסך ' + NAV[t.i]);
-        b.innerHTML = '<span class="hs-tip"></span>';
-        b.querySelector('.hs-tip').textContent = NAV[t.i];
-        b.addEventListener('click', function(){ setScreen(t.i, phone); });
-        quick.appendChild(b);
+      document.getElementById('nextBtn').addEventListener('click', advance);
+      document.getElementById('replayBtn').addEventListener('click', replay);
+      document.getElementById('approveBtn').addEventListener('click', function(){
+        clearTimers();
+        editBox.hidden = true;
+        editBtn.setAttribute('aria-expanded', 'false');
+        setState(3, 'אושר ונשלח. המשימה הושלמה.');
       });
-    }
-  });
-  capT.textContent = SCREENS[0].title;
-  capD.textContent = SCREENS[0].desc;
-
-  /* ================= WhatsApp replica — full command catalogue ================= */
-  /* 100 commands, categorised exactly like the bot's !עזרה menu. Each: [name, row description, demo reply, reply kind] */
-  var CATS = [
-    { name:'עזרה ומידע', desc:'התפריט, סטטוס הבוט ומידע כללי', cmds:[
-      ['עזרה','פתיחת תפריט הפקודות הראשי','__MENU__'],
-      ['עזרה הכל','כל הפקודות ברשימה אחת ארוכה','הנה כל 100 הפקודות, לפי קטגוריות:\nעזרה ומידע (9) · מדיה והורדות (15) · בינה מלאכותית (10) · ניהול קבוצות (16) · הגנות (12) · טריגרים ותזכורות (11) · כלים וחיפוש (16) · בעלים ומערכת (11)\nלטיול נוח יותר — כתבו !עזרה וטיילו בתפריט.'],
-      ['סטטוס','מצב חיבור, גרסה ומצב עבודה','מחובר ✓\nמצב: מורשים · שפה: עברית · קידומת: !\nגרסה: 1.20.0 · זמן ריצה: 3 ימים, 7 שעות\nהיום (בדוגמה): 1,284 הודעות · 312 פקודות · 14 טריגרים פעילים · 9 הגנות\nהבוט רץ מקומית על הטלפון — בלי שרת חיצוני.\n(המספרים כאן הם נתוני הדגמה להמחשה.)'],
-      ['פינג','בדיקת מהירות תגובה','פונג! זמן תגובה: 84 מ"ש.'],
-      ['גרסה','גרסת הבוט הנוכחית','MeowBot גרסה 1.28.5 (קוד 60).\nהעדכון האחרון: הורדה אוטומטית, סקריפטים, תובנות, המלצות, מנהל קבצים, מיקרו־אנימציות ואונבורדינג קולנועי.'],
-      ['אודות','קצת על MeowBot','MeowBot — הייפר־בוט: כל הפקודות, רץ מקומית בתוך אפליקציית אנדרואיד אחת. בלי שרת, בלי מנוי, חינמי לתמיד.'],
-      ['תפריט','קיצור דרך לתפריט הראשי','__MENU__'],
-      ['קטגוריות','רשימת קטגוריות הפקודות','הקטגוריות שלי:\n📂 מדיה והורדות\n📂 בינה מלאכותית\n📂 ניהול קבוצות\n📂 הגנות\n📂 טריגרים ותזכורות\n📂 כלים וחיפוש\n📂 בעלים ומערכת\nכתבו !עזרה כדי לפתוח את התפריט הלחיץ.'],
-      ['הורדה','קישור ההורדה הרשמי של האפליקציה','להוריד את האפליקציה המלאה:\nhttps://github.com/Hyperbot12/HyperBot/releases/latest/download/meowbot.apk\nגרסה 1.28.5 · אנדרואיד 8 ומעלה · חינם.']
-    ]},
-    { name:'מדיה והורדות', desc:'יוטיוב, טיקטוק, מדבקות והמרות', cmds:[
-      ['יוטיוב','הורדת שיר או סרטון מיוטיוב — שלחו קישור','__AUDIO__'],
-      ['טיקטוק','הורדת סרטון טיקטוק בלי סימן מים','הסרטון ירד ונשלח ✓\nטיקטוק — בלי סימן מים, באיכות המקור. (בהדגמה הזאת הקובץ לא יורד באמת — באפליקציה כן.)'],
-      ['אינסטה','הורדת פוסט או ריל מאינסטגרם','המדיה מאינסטגרם ירדה ונשלחה לצ\'אט ✓'],
-      ['טוויטר','הורדת מדיה מציוץ ב־X','המדיה מהציוץ ירדה ונשלחה ✓'],
-      ['פייס','הורדת סרטון מפייסבוק','הסרטון מפייסבוק ירד ונשלח ✓'],
-      ['הורד','הורדה מכל קישור נתמך','שלחו קישור — ואוריד אותו ישר לצ\'אט. נתמכים: יוטיוב, טיקטוק, אינסטגרם, X, פייסבוק ועוד.'],
-      ['שיר','חיפוש והורדת שיר לפי שם','__AUDIO__'],
-      ['וידאו','הורדת וידאו במקום אודיו','הווידאו ירד ונשלח ✓ (עד 16MB לשליחה בוואטסאפ).'],
-      ['אודיו','חילוץ אודיו בלבד מסרטון','__AUDIO__'],
-      ['סטיקר','הפיכת תמונה או סרטון קצר למדבקה','__STICKER__'],
-      ['גיף','הפיכת סרטון קצר ל־GIF','ה־GIF מוכן ✓ נשלח לצ\'אט.'],
-      ['תמונה','שליחת תמונה לפי חיפוש','הנה התמונה שמצאתי ✓ (בגרסה המלאה היא נשלחת כקובץ לצ\'אט.)'],
-      ['חילוץ','חילוץ אודיו/וידאו מקישור','החילוץ הושלם ✓ הקובץ נשלח לצ\'אט.'],
-      ['דחוס','דחיסת סרטון כבד לפני שליחה','הסרטון נדחס מ־48MB ל־11MB ונשלח ✓'],
-      ['סיבוב','סיבוב תמונה או סרטון ב־90°','המדיה סובבה ונשלחה ✓']
-    ]},
-    { name:'בינה מלאכותית', desc:'שאלות, סיכום, תמונות ותרגום — Gemini', cmds:[
-      ['שאל','שאלו את ה־AI כל שאלה','שאלה טובה. התשובה הקצרה: כן — וזה עובד כי הבוט שולח את השאלה ל־Gemini עם המפתח האישי שהוגדר באפליקציה, ומחזיר את התשובה לתוך אותה שיחה. רוצים הרחבה? כתבו !שאל והוסיפו "בפירוט".'],
-      ['סכם','סיכום טקסט או כתבה ארוכה','הסיכום:\n• הנקודה הראשונה והחשובה ביותר\n• מה השתנה ולמה זה משנה\n• מה כדאי לעשות עכשיו\n(שלחו טקסט ארוך אחרי !סכם ותקבלו אותו ככה, מסודר.)'],
-      ['דמיין','יצירת תמונה מתיאור טקסט','__ART__'],
-      ['תרגם','תרגום טקסט בכל שפה','התרגום מוכן ✓\nכתבו !תרגם ואחריו כל טקסט — והתוצאה חוזרת לאותה שיחה, בעברית או באנגלית לפי הטקסט.'],
-      ['הסבר','הסבר פשוט לכל נושא','בקיצור ובפשטות: זה עובד בשלושה צעדים — קולטים קלט, מעבדים אותו, ומחזירים תוצאה. רוצים דוגמה מהחיים? כתבו !הסבר עם הנושא.'],
-      ['כתוב','כתיבת טקסט לפי בקשה','הנה טיוטה מוכנה ✓\nאפשר לבקש שינוי סגנון: !כתוב רשמי / !כתוב קצר / !כתוב עם הומור.'],
-      ['שפר','שיפור ניסוח של טקסט קיים','הניסוח המשופר מוכן ✓ — חד יותר, קצר יותר, ובאותו מסר בדיוק.'],
-      ['תאר','תיאור של תמונה ששלחתם','בתמונה רואים מסך אפליקציה כהה עם כרטיס סטטוס ירוק וכפתורי ניווט בתחתית. (שלחו תמונה עם !תאר ותקבלו תיאור מלא.)'],
-      ['צייר','ציור בסגנון חופשי מתיאור','__ART__'],
-      ['שאל2','שיחה רציפה עם זיכרון הקשר','בטח, אני זוכר את ההקשר של השיחה שלנו. שאלו המשך — ואענה מתוך אותו רצף.']
-    ]},
-    { name:'ניהול קבוצות', desc:'מנהלים: הוצאה, השתקה, כללים ועוד', cmds:[
-      ['הוצא','הוצאת חבר מהקבוצה','החבר הוצא מהקבוצה ✓ (פקודת מנהלים — הבוט חייב להיות מנהל.)'],
-      ['חסום','חסימת מספר מהקבוצה ומהבוט','המספר נחסם ✓ הוא לא יוכל להפעיל את הבוט או לחזור לקבוצה דרכי.'],
-      ['השתק','השתקת חבר לזמן קצוב','החבר הושתק ✓ כתבו !בטל השתקה כדי לשחרר מוקדם.'],
-      ['בטל השתקה','שחרור חבר מהשתקה','ההשתקה בוטלה ✓ החבר יכול לכתוב שוב.'],
-      ['קדם','קידום חבר למנהל קבוצה','החבר קודם למנהל ✓'],
-      ['הסר מנהל','הסרת הרשאת מנהל מחבר','הרשאת המנהל הוסרה ✓'],
-      ['נעל','נעילת הקבוצה — רק מנהלים כותבים','הקבוצה נעולה 🔒 רק מנהלים יכולים לשלוח הודעות. !פתח כדי לפתוח מחדש.'],
-      ['פתח','פתיחת קבוצה נעולה לכולם','הקבוצה פתוחה ✓ כולם יכולים לכתוב.'],
-      ['כללים','הצגת כללי הקבוצה','כללי הקבוצה:\n1. בלי קישורים בלי אישור\n2. בלי הצפות\n3. מכבדים את כולם\nמנהל יכול לשנות עם !קבע כללים.'],
-      ['קבע כללים','עדכון כללי הקבוצה (מנהלים)','הכללים עודכנו ✓ כתבו !כללים כדי לראות אותם.'],
-      ['ברכה','הגדרת הודעת ברוכים הבאים','הודעת הברכה עודכנה ✓ מצטרפים חדשים יקבלו אותה אוטומטית.'],
-      ['פרידה','הגדרת הודעת פרידה מעוזבים','הודעת הפרידה עודכנה ✓'],
-      ['קישור קבוצה','קישור ההזמנה של הקבוצה','הנה קישור ההזמנה של הקבוצה ✓ (בהדגמה לא מוצג קישור אמיתי.)'],
-      ['מידע קבוצה','פרטי הקבוצה ומספר החברים','מידע קבוצה:\nחברים: 128 · מנהלים: 4\nהבוט מנהל: כן · הגנות פעילות: 3'],
-      ['תייג כולם','תיוג כל חברי הקבוצה','מתייג את כולם… בוצע ✓ (משתמשים בזה במשורה — כולם מקבלים התראה.)'],
-      ['נקה','מחיקת הודעות אחרונות בקבוצה','נוקו ההודעות האחרונות ✓ (פקודת מנהלים.)']
-    ]},
-    { name:'הגנות', desc:'אנטי־לינק, אנטי־מחיקה ושאר השומרים', cmds:[
-      ['אנטילינק','חסימת קישורים בקבוצה','אנטי־לינק הופעל בקבוצה זו ✓ קישורים יימחקו אוטומטית.'],
-      ['אנטימילה','חסימת מילים אסורות בקבוצה','אנטי־מילים הופעל ✓ הודעה עם מילה אסורה תימחק.'],
-      ['אנטיהצפה','הגנה מפני הצפות הודעות','אנטי־הצפה הופעל ✓ מי שישלח ברצף מהיר מדי — הודעותיו יימחקו.'],
-      ['אנטיסטיקר','חסימת מדבקות בקבוצה','אנטי־סטיקר הופעל ✓ מדבקות יימחקו בקבוצה זו.'],
-      ['אנטימחיקה','פרסום מחדש של הודעות שנמחקו','אנטי־מחיקה פעיל תמיד בבוט הזה: הודעה שנמחקת מתפרסמת מחדש עם שם השולח. גם מדיה של צפייה־חד־פעמית נשמרת לפני שהיא נעלמת.'],
-      ['אנטיפייק','חסימת מצטרפים חשודים (פייק)','אנטי־פייק הופעל ✓ מצטרפים חשודים ייבדקו לפני אישור.'],
-      ['הגבלת קבצים','הגבלת גודל קובץ מרבי בקבוצה','הגבלת קבצים: שלחו !הגבלת קבצים ואחריו גודל ב־MB (למשל 10) — כל קובץ כבד יותר יוסר. "כבה" לביטול, "מצב" לבדיקה. בעלים ומנהלי קבוצה פטורים.'],
-      ['מילים אסורות','הצגת רשימת המילים האסורות','רשימת המילים האסורות בקבוצה מוצגת למנהלים בלבד. ניהול: !הוסף מילה / !הסר מילה.'],
-      ['הוסף מילה','הוספת מילה לרשימת האסורות','המילה נוספה לרשימה ✓'],
-      ['הסר מילה','הסרת מילה מהרשימה','המילה הוסרה מהרשימה ✓'],
-      ['הגנות','סיכום ההגנות הפעילות בקבוצה','הגנות פעילות בקבוצה זו:\n✓ אנטי־מחיקה (גלובלי)\n✓ אנטי־לינק\n✗ אנטי־הצפה\n✗ הגבלת קבצים\nשאר ההגנות מנוהלות ממסך "קבוצות" באפליקציה.'],
-      ['מצב הגנה','בדיקת מצב הגנה ספציפית','ההגנה שבדקתם: פעילה ✓ עודכנה לאחרונה מהאפליקציה.']
-    ]},
-    { name:'טריגרים ותזכורות', desc:'תגובות אוטומטיות, שידורים ותזמונים', cmds:[
-      ['טריגר','יצירת טריגר חדש מהצ\'אט','טריגר נוצר ✓ מעכשיו, כשמישהו יכתוב את המילה — הבוט יגיב לבד. ניהול מלא: מסך "טריגרים" באפליקציה.'],
-      ['מחק טריגר','מחיקת טריגר קיים','הטריגר נמחק ✓'],
-      ['טריגרים','רשימת הטריגרים הפעילים','בתרחיש הדוגמה פעילים 14 טריגרים — למשל "מחיר", "שעות" ו"שלום".\nמוסיפים מהאפליקציה (מסך טריגרים) או עם !טריגר. (נתוני הדגמה להמחשה.)'],
-      ['תזכורת','קביעת תזכורת אישית','התזכורת נקבעה ✓ אשלח אותה בזמן שביקשתם — גם אם היא חוזרת (יומית/שבועית).'],
-      ['תזכורות','רשימת התזכורות הממתינות','אין תזכורות ממתינות כרגע. קובעים עם !תזכורת.'],
-      ['בטל תזכורת','ביטול תזכורת קיימת','התזכורת בוטלה ✓'],
-      ['שידור','שליחת שידור לקבוצות נבחרות','השידור מוכן. בוחרים קבוצות מהאפליקציה — וההודעה יוצאת עם השהיה קצרה בין קבוצה לקבוצה, כדי לא להיחסם.'],
-      ['תבנית','שמירת הודעה כתבנית לשידורים','התבנית נשמרה ✓ תוכלו לשלוף אותה בכל שידור עתידי.'],
-      ['שידור מתוזמן','תזמון שידור לשעה עתידית','השידור תוזמן ✓ ייצא בשעה שנקבעה, בכפוף לשעות השקט.'],
-      ['מילות מעקב','מילים שמתריעות אליכם כשהן מופיעות','מילות מעקב פעילות: כשהמילה מופיעה בצ\'אט שאתם חברים בו — תקבלו עליה התראה לטלפון.'],
-      ['הוסף מעקב','הוספת מילה לרשימת המעקב','מילת המעקב נוספה ✓']
-    ]},
-    { name:'כלים וחיפוש', desc:'מזג אוויר, חיפוש, מחשבון ועוד', cmds:[
-      ['חפש','חיפוש מהיר ברשת','הנה מה שמצאתי ✓ (בגרסה המלאה מוצגות תוצאות עם קישורים.)'],
-      ['מזג','מזג האוויר אצלכם עכשיו','מזג האוויר עכשיו: 24° בהיר, רוח קלה.\nמחר: 26° ביום, 18° בלילה. יום יפה.'],
-      ['חדשות','כותרות אחרונות','הכותרות האחרונות מוכנות ✓ (הבוט שואב אותן מהמקורות שהוגדרו באפליקציה.)'],
-      ['חשב','מחשבון — כתבו תרגיל','התוצאה: חשבו כל תרגיל אחרי !חשב — למשל !חשב 24*7 — והתשובה חוזרת מיד.'],
-      ['שעה','השעה עכשיו / בכל עיר','השעה עכשיו אצלכם מוצגת לפי אזור הזמן של הטלפון. לעיר אחרת: !שעה טוקיו.'],
-      ['תאריך','התאריך של היום / של יום נתון','היום: שישי, 30 באוקטובר 2026.'],
-      ['המרה','המרת יחידות ומטבעות','ההמרה מוכנה ✓ כתבו !המרה ואחריה כמות ויחידות — למשל "100 דולר לשקל".'],
-      ['מטבע','שער מטבע עדכני','שערי המטבע נשאבים בזמן אמת כשהבוט מחובר. כתבו !מטבע דולר.'],
-      ['הגדרה','הגדרה מילונית למילה','ההגדרה: מילה שמסבירה בדיוק את זה. (כתבו !הגדרה ואחריה כל מילה.)'],
-      ['ויקי','תקציר מוויקיפדיה','התקציר מוויקיפדיה מוכן ✓ עם קישור לערך המלא.'],
-      ['מפה','קישור מפה למקום','הנה המפה ✓ (נשלח קישור למקום שביקשתם.)'],
-      ['מזל','מספר/תשובת מזל אקראית','מספר המזל שלכם להיום: 7.'],
-      ['סקר','פתיחת סקר בקבוצה','הסקר נפתח ✓ חברי הקבוצה יכולים להצביע.'],
-      ['בחירה','בחירה אקראית בין אפשרויות','בחרתי: האפשרות השנייה. 🎲 (כתבו אפשרויות מופרדות בפסיק.)'],
-      ['סיסמה','יצירת סיסמה חזקה אקראית','נוצרה סיסמה חזקה ✓ היא נשלחת רק בצ\'אט הזה. החליפו אותה אם שיתפתם.']
-    ]},
-    { name:'בעלים ומערכת', desc:'מצבי עבודה, מורשים והגדרות הבוט', cmds:[
-      ['מצב','הצגה/שינוי של מצב העבודה','מצב העבודה הנוכחי: מורשים.\nהאפשרויות: עצמי (רק אתם) · מורשים (רשימה) · ציבורי (כולם). שינוי: ממסך ההגדרות באפליקציה.'],
-      ['שפה','החלפת שפת הבוט','שפת הבוט: עברית. מחליפים ל־English ממסך ההגדרות — והתפריטים והתשובות מתחלפים מיד.'],
-      ['קידומת','הצגת/שינוי קידומת הפקודות','קידומת הפקודות הנוכחית: !\nמשנים אותה בהגדרות האפליקציה.'],
-      ['מורשים','רשימת המורשים להשתמש בבוט','רשימת המורשים מנוהלת ממסך "אנשים" באפליקציה. במצב מורשים — רק הם מקבלים מענה.'],
-      ['הוסף מורשה','הוספת מספר לרשימת המורשים','המספר נוסף למורשים ✓ (פקודת בעלים.)'],
-      ['הסר מורשה','הסרת מספר מרשימת המורשים','המספר הוסר מהמורשים ✓'],
-      ['חסומים','רשימת המספרים החסומים','חסומים לא מפעילים כלום — לא פקודות, לא טריגרים, לא הגנות. הבעלים תמיד עובר.'],
-      ['פרופיל','החלפה בין פרופילי בוט','הוחלף פרופיל ✓ לכל פרופיל מספר, מצב ורשימות משלו — בתוך אותה אפליקציה.'],
-      ['הפעל','הפעלת הבוט','הבוט פעיל ומחובר ✓'],
-      ['כבה','כיבוי הבוט','הבוט כובה. מדליקים מחדש ממסך הבית באפליקציה.'],
-      ['עדכון','בדיקת עדכון גרסה','אתם על הגרסה האחרונה (1.20.0) ✓ עדכונים עתידיים יוצעו בתוך האפליקציה.']
-    ]}
-  ];
-  var CMD_MAP = {};
-  CATS.forEach(function(cat){
-    cat.cmds.forEach(function(c){ CMD_MAP[c[0]] = { cat:cat.name, desc:c[1], reply:c[2] }; });
-  });
-
-  var waBody = document.getElementById('waBody');
-  var waForm = document.getElementById('waForm');
-  var waInput = document.getElementById('waInput');
-  var sheetWrap = document.getElementById('waSheetWrap');
-  var sheetBody = document.getElementById('waSheetBody');
-  var sheetTitle = document.getElementById('waSheetTitle');
-  var sheetSub = document.getElementById('waSheetSub');
-
-  function nowTime(){
-    var d = new Date();
-    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-  }
-  document.querySelectorAll('[data-clock]').forEach(function(el){ el.textContent = nowTime(); });
-
-  function waScroll(){ waBody.scrollTop = waBody.scrollHeight; }
-  function waAdd(html, who){
-    var d = document.createElement('div');
-    d.className = 'wa-msg ' + who;
-    d.innerHTML = html;
-    waBody.appendChild(d); waScroll();
-    return d;
-  }
-  function waText(text, who){
-    var d = document.createElement('div');
-    d.className = 'wa-msg ' + who;
-    var span = document.createElement('span');
-    span.textContent = text;
-    d.appendChild(span);
-    var meta = document.createElement('span');
-    meta.className = 'meta';
-    if(who === 'me'){
-      meta.innerHTML = nowTime() + ' <span class="ticks">✓✓</span>';
-    } else {
-      meta.textContent = nowTime();
-    }
-    d.appendChild(meta);
-    waBody.appendChild(d); waScroll();
-    return d;
-  }
-  function waTyping(cb, delay){
-    var t = document.createElement('div');
-    t.className = 'wa-msg bot typing';
-    t.innerHTML = '<i></i><i></i><i></i>';
-    waBody.appendChild(t); waScroll();
-    setTimeout(function(){ t.remove(); cb(); }, delay || 700);
-  }
-  function waQuickRow(){
-    var row = document.createElement('div');
-    row.className = 'wa-quickrow';
-    var b1 = document.createElement('button');
-    b1.type = 'button'; b1.textContent = '↩ תפריט';
-    b1.addEventListener('click', function(){ waUserAction('!עזרה'); });
-    var b2 = document.createElement('button');
-    b2.type = 'button'; b2.textContent = 'פתיחת תפריט הפקודות';
-    b2.addEventListener('click', function(){ openCatsSheet(); });
-    row.appendChild(b1); row.appendChild(b2);
-    waBody.appendChild(row); waScroll();
-  }
-  var LIST_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg>';
-  function waListBubble(text, btnLabel, onBtn){
-    var d = document.createElement('div');
-    d.className = 'wa-msg bot';
-    var span = document.createElement('span');
-    span.textContent = text;
-    d.appendChild(span);
-    var meta = document.createElement('span');
-    meta.className = 'meta'; meta.textContent = nowTime();
-    d.appendChild(meta);
-    var btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'wa-listbtn';
-    btn.innerHTML = LIST_ICON;
-    var lbl = document.createElement('span'); lbl.textContent = btnLabel;
-    btn.appendChild(lbl);
-    btn.addEventListener('click', onBtn);
-    d.appendChild(btn);
-    waBody.appendChild(d); waScroll();
-  }
-  function openSheet(title, sub){
-    sheetTitle.textContent = title;
-    sheetSub.textContent = sub;
-    sheetBody.innerHTML = '';
-    sheetWrap.classList.add('open');
-  }
-  function closeSheet(){ sheetWrap.classList.remove('open'); }
-  document.getElementById('waSheetClose').addEventListener('click', closeSheet);
-  sheetWrap.addEventListener('click', function(e){ if(e.target === sheetWrap) closeSheet(); });
-
-  function sheetRow(title, desc, onClick){
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'wa-row';
-    var rd = document.createElement('span'); rd.className = 'rd';
-    var rt = document.createElement('span'); rt.className = 'rt'; rt.textContent = title;
-    var rdesc = document.createElement('span'); rdesc.className = 'rdesc'; rdesc.textContent = desc;
-    rd.appendChild(rt); rd.appendChild(rdesc);
-    var radio = document.createElement('span'); radio.className = 'radio'; radio.setAttribute('aria-hidden','true');
-    b.appendChild(rd); b.appendChild(radio);
-    b.addEventListener('click', onClick);
-    return b;
-  }
-  function openCatsSheet(){
-    openSheet('תפריט הפקודות של MeowBot', 'בחרו קטגוריה — ' + CATS.reduce(function(n,c){ return n + c.cmds.length; }, 0) + ' פקודות ב־' + CATS.length + ' קטגוריות');
-    var sec = document.createElement('div');
-    sec.className = 'wa-sheet-sec'; sec.textContent = 'קטגוריות';
-    sheetBody.appendChild(sec);
-    CATS.forEach(function(cat){
-      sheetBody.appendChild(sheetRow(cat.name, cat.desc + ' · ' + cat.cmds.length + ' פקודות', function(){
-        closeSheet();
-        waText(cat.name, 'me');
-        waTyping(function(){
-          waListBubble('קטגוריה: ' + cat.name + '\n' + cat.cmds.length + ' פקודות מחכות בפנים. לחצו על הכפתור ובחרו פקודה — והיא תתבצע כאן בצ\'אט.', 'בחירת פקודה — ' + cat.name, function(){ openCmdsSheet(cat); });
-        }, 550);
-      }));
-    });
-  }
-  function openCmdsSheet(cat){
-    openSheet(cat.name, 'MeowBot · בחרו פקודה לביצוע');
-    var sec = document.createElement('div');
-    sec.className = 'wa-sheet-sec'; sec.textContent = 'פקודות בקטגוריה';
-    sheetBody.appendChild(sec);
-    cat.cmds.forEach(function(c){
-      sheetBody.appendChild(sheetRow('!' + c[0], c[1], function(){
-        closeSheet();
-        runCommand(c[0]);
-      }));
-    });
-    var back = document.createElement('button');
-    back.type = 'button'; back.className = 'wa-sheet-close';
-    back.textContent = '↩ חזרה לקטגוריות';
-    back.addEventListener('click', function(){ openCatsSheet(); });
-    sheetBody.appendChild(back);
-  }
-  var CAT_ICON = '<svg viewBox="0 0 48 48" fill="#06130b" aria-hidden="true"><path d="M10 6l7 7h14l7-7 2 12c2.6 1.8 4 4.4 4 8 0 8-6.7 12-20 12S4 34 4 26c0-3.6 1.4-6.2 4-8l2-12z"/><circle cx="17" cy="26" r="3.2" fill="#2fe07a"/><circle cx="31" cy="26" r="3.2" fill="#2fe07a"/></svg>';
-  function runReply(name, info){
-    if(info.reply === '__MENU__'){ showMainMenu(); return; }
-    if(info.reply === '__STICKER__'){
-      var d = waAdd('<div class="wa-sticker">' + CAT_ICON.replace('48 48','48 48') + '</div><div class="wa-sticker-cap">מדבקה שנוצרה מהתמונה שלכם</div>', 'bot');
-      var m = document.createElement('span'); m.className = 'meta'; m.textContent = nowTime(); d.appendChild(m);
-      waQuickRow(); return;
-    }
-    if(info.reply === '__AUDIO__'){
-      var wave = '';
-      [10,18,24,14,26,20,12,22,28,16,24,11,19,25,15,21,13,23,17,10].forEach(function(h){ wave += '<i style="height:' + h + 'px"></i>'; });
-      var a = waAdd('<div class="wa-audio"><button type="button" class="play" aria-label="נגן (הדגמה)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><span class="wave" aria-hidden="true">' + wave + '</span><span class="dur">3:24</span></div><div style="font-size:13px;margin-top:5px;">השיר שביקשתם — ירד מיוטיוב ונשלח כאודיו ✓</div>', 'bot');
-      var m2 = document.createElement('span'); m2.className = 'meta'; m2.textContent = nowTime(); a.appendChild(m2);
-      waQuickRow(); return;
-    }
-    if(info.reply === '__ART__'){
-      waAdd('<div class="wa-art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3 3 3.5-3.5L20 17"/></svg><b>התמונה שדמיינתם</b></div><div style="font-size:13.5px;margin-top:6px;">נוצרה עם Gemini לפי התיאור שלכם ✓</div>', 'bot');
-      waQuickRow(); return;
-    }
-    /* linkify the APK url like the old demo did */
-    var parts = info.reply.split(/(https:\/\/\S+)/g);
-    var d2 = document.createElement('div');
-    d2.className = 'wa-msg bot';
-    var holder = document.createElement('span');
-    parts.forEach(function(p){
-      if(/^https:\/\//.test(p)){
-        var a2 = document.createElement('a');
-        a2.href = p; a2.target = '_blank'; a2.rel = 'noopener';
-        a2.style.color = '#53bdeb'; a2.style.fontWeight = '700';
-        a2.textContent = p.replace('https://github.com/Hyperbot12/HyperBot/releases/latest/download/meowbot.apk','הורדת ה־APK הרשמי');
-        holder.appendChild(a2);
-      } else { holder.appendChild(document.createTextNode(p)); }
-    });
-    d2.appendChild(holder);
-    var meta = document.createElement('span'); meta.className = 'meta'; meta.textContent = nowTime();
-    d2.appendChild(meta);
-    waBody.appendChild(d2); waScroll();
-    waQuickRow();
-  }
-  function runCommand(name){
-    var info = CMD_MAP[name];
-    if(!info) return;
-    waText('!' + name, 'me');
-    waTyping(function(){ runReply(name, info); }, 650);
-  }
-  function showMainMenu(){
-    waListBubble('מיאו! אני MeowBot — 104 פקודות בתוך הוואטסאפ שלכם.\nלחצו על הכפתור למטה כדי לפתוח את תפריט הקטגוריות, בחרו קטגוריה ואז פקודה — או פשוט כתבו פקודה עם !', 'תפריט הפקודות', openCatsSheet);
-  }
-  function waUserAction(raw){
-    var text = (raw || '').trim();
-    if(!text) return;
-    if(text.charAt(0) !== '!'){
-      waText(text, 'me');
-      waTyping(function(){
-        waText('אני עונה לפקודות שמתחילות ב־! — למשל !סטטוס או !סטיקר.\nכתבו !עזרה ואפתח לכם את התפריט המלא.', 'bot');
-        waQuickRow();
-      }, 600);
-      return;
-    }
-    var body = text.slice(1).trim();
-    var first = body.split(/\s+/)[0];
-    if(first === 'עזרה' || first === 'תפריט'){
-      var rest = body.slice(first.length).trim();
-      var catHit = null;
-      CATS.forEach(function(c){ if(rest && c.name.indexOf(rest) !== -1) catHit = c; });
-      waText(text, 'me');
-      waTyping(function(){
-        if(catHit){
-          waListBubble('קטגוריה: ' + catHit.name + '\nלחצו על הכפתור ובחרו פקודה לביצוע.', 'בחירת פקודה — ' + catHit.name, function(){ openCmdsSheet(catHit); });
-        } else { showMainMenu(); }
-      }, 550);
-      return;
-    }
-    if(CMD_MAP[first]){ runCommand(first); return; }
-    waText(text, 'me');
-    waTyping(function(){
-      waText('את הפקודה הזאת אני לא מכיר. יש לי 104 פקודות — פתחו את !עזרה ובחרו מהתפריט, או נסו !סטטוס, !סטיקר, !שאל.', 'bot');
-      waQuickRow();
-    }, 600);
-  }
-  document.getElementById('tryChips').addEventListener('click', function(e){
-    var b = e.target.closest('button[data-cmd]');
-    if(b) waUserAction(b.getAttribute('data-cmd'));
-  });
-  waForm.addEventListener('submit', function(e){
-    e.preventDefault();
-    waUserAction(waInput.value);
-    waInput.value = '';
-    waInput.focus();
-  });
-  /* opening state: greeting + the bot's real list message */
-  waText('מיאו. אני MeowBot — בוט וואטסאפ שחי בתוך אפליקציית אנדרואיד. ככה בדיוק אני נראה בתוך וואטסאפ אמיתי:', 'bot');
-  showMainMenu();
-})();
-</script>
-<script>
-(function(){
-  "use strict";
-  /* ---------- sticky download bar ---------- */
-  var bar = document.getElementById('dlBar');
-  var dismissed = false;
-  document.getElementById('dlClose').addEventListener('click', function(){
-    dismissed = true; bar.classList.remove('show');
-  });
-  function onScroll(){
-    if(dismissed) return;
-    bar.classList.toggle('show', window.scrollY > window.innerHeight * 0.9);
-  }
-  window.addEventListener('scroll', onScroll, { passive:true });
-  onScroll();
-
-  /* ---------- motion (GSAP) — signature moments only, reduced-motion safe ---------- */
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduced || !window.gsap || !window.ScrollTrigger) return;
-  gsap.registerPlugin(ScrollTrigger);
-
-  var tl = gsap.timeline({ defaults:{ ease:'power4.out' } });
-  tl.from('.hero h1 .line-in', { yPercent:118, duration:1.05, stagger:.14 })
-    .from('.hero .eyebrow', { y:16, autoAlpha:0, duration:.6 }, '-=.7')
-    .from('.hero-sub, .hero .hero-cta, .hero .avail', { y:26, autoAlpha:0, duration:.7, stagger:.09 }, '-=.6')
-    .from('.ph-main', { y:110, autoAlpha:0, duration:1.1, ease:'power3.out' }, '-=.65')
-    .from('.ph-side', { y:150, autoAlpha:0, duration:1, stagger:.13, ease:'power3.out' }, '-=.85')
-    .from('.float-chip', { scale:.7, autoAlpha:0, duration:.55, stagger:.1, ease:'back.out(2.2)' }, '-=.6')
-    .from('.hstats .stat', { y:30, autoAlpha:0, duration:.6, stagger:.08 }, '-=.55');
-
-  /* gentle float on the hero chips */
-  gsap.utils.toArray('.float-chip').forEach(function(c, i){
-    gsap.to(c, { y: i % 2 ? 11 : -11, duration: 2.6 + i * .45, yoyo:true, repeat:-1, ease:'sine.inOut', delay: 1.6 });
-  });
-
-  /* subtle mouse parallax on the hero stage */
-  var hero = document.querySelector('.hero');
-  if(hero && window.matchMedia('(pointer: fine)').matches){
-    var chipX = gsap.quickTo('.float-chip', 'x', { duration:.7, ease:'power3.out' });
-    hero.addEventListener('mousemove', function(e){
-      var rel = (e.clientX / window.innerWidth - .5);
-      chipX(rel * 14);
-      gsap.to('.ph-a', { x: rel * -12, duration:.9, ease:'power3.out' });
-      gsap.to('.ph-b', { x: rel * 12, duration:.9, ease:'power3.out' });
-    });
-  }
-
-  /* feature scenes — copy + visual rise, ghost number drifts */
-  gsap.utils.toArray('.feat').forEach(function(f){
-    gsap.from(f.querySelectorAll('.feat-copy > *'), {
-      y:36, autoAlpha:0, duration:.8, stagger:.08, ease:'power3.out',
-      scrollTrigger:{ trigger:f, start:'top 72%' }
-    });
-    gsap.from(f.querySelector('.feat-visual'), {
-      y:56, autoAlpha:0, duration:.95, ease:'power3.out',
-      scrollTrigger:{ trigger:f, start:'top 72%' }
-    });
-    gsap.fromTo(f.querySelector('.feat-num'), { xPercent:5 }, {
-      xPercent:-5, ease:'none',
-      scrollTrigger:{ trigger:f, start:'top bottom', end:'bottom top', scrub:true }
-    });
-  });
-
-  /* stat counters */
-  document.querySelectorAll('[data-count]').forEach(function(el){
-    var end = parseInt(el.getAttribute('data-count'), 10);
-    var obj = { v:0 };
-    gsap.to(obj, {
-      v:end, duration:1.5, ease:'power2.out',
-      scrollTrigger:{ trigger:el, start:'top 90%', once:true },
-      onUpdate:function(){ el.textContent = Math.round(obj.v); },
-      onComplete:function(){ el.textContent = end; }
-    });
-  });
-
-  /* demo + gallery phones rise into view */
-  gsap.from('#waPhone', {
-    y:64, autoAlpha:0, duration:.95, ease:'power3.out',
-    scrollTrigger:{ trigger:'#demo', start:'top 62%' }
-  });
-  gsap.from('#screens .live-phone', {
-    y:64, autoAlpha:0, duration:.95, ease:'power3.out',
-    scrollTrigger:{ trigger:'#screens', start:'top 62%' }
-  });
-
-  /* ---------- cinematic stage — big phone answers the scroll, layers drift at their own depth ---------- */
-  var stagePhone = document.querySelector('[data-stage-phone]');
-  if(stagePhone){
-    gsap.fromTo(stagePhone, { y:130, rotate:5, scale:.93 }, {
-      y:0, rotate:0, scale:1, ease:'none',
-      scrollTrigger:{ trigger:'.stage-sec', start:'top 88%', end:'top 22%', scrub:1 }
-    });
-    gsap.fromTo('[data-giant]', { xPercent:6 }, {
-      xPercent:-6, ease:'none',
-      scrollTrigger:{ trigger:'.stage-sec', start:'top bottom', end:'bottom top', scrub:true }
-    });
-    gsap.fromTo('[data-strip]', { xPercent:3 }, {
-      xPercent:-14, ease:'none',
-      scrollTrigger:{ trigger:'.stage-sec', start:'top bottom', end:'bottom top', scrub:true }
-    });
-    gsap.utils.toArray('[data-depth]').forEach(function(el){
-      gsap.fromTo(el, { y: parseFloat(el.getAttribute('data-depth')) * -2 }, {
-        y: parseFloat(el.getAttribute('data-depth')) * 2, ease:'none',
-        scrollTrigger:{ trigger:'.stage-sec', start:'top bottom', end:'bottom top', scrub:true }
+      editBtn.addEventListener('click', function(){
+        draftEditor.value = draftText.textContent;
+        editBox.hidden = false;
+        editBtn.setAttribute('aria-expanded', 'true');
+        draftEditor.focus();
+        draftEditor.select();
       });
-    });
-    gsap.from('.stage-copy > *', {
-      y:38, autoAlpha:0, duration:.85, stagger:.09, ease:'power3.out',
-      scrollTrigger:{ trigger:'.stage-sec', start:'top 62%' }
-    });
-  }
+      document.getElementById('saveEditBtn').addEventListener('click', function(){
+        var value = draftEditor.value.trim();
+        if(value){ draftText.textContent = value; }
+        editBox.hidden = true;
+        editBtn.setAttribute('aria-expanded', 'false');
+        status.textContent = 'הטיוטה עודכנה וממתינה לאישור.';
+        document.getElementById('approveBtn').focus();
+      });
+      document.getElementById('cancelEditBtn').addEventListener('click', function(){
+        editBox.hidden = true;
+        editBtn.setAttribute('aria-expanded', 'false');
+        status.textContent = 'העריכה בוטלה. הטיוטה ממתינה לאישור.';
+        editBtn.focus();
+      });
 
-  /* mid-page download band — a single quiet rise */
-  gsap.from('.cta-band-in > *', {
-    y:26, autoAlpha:0, duration:.7, stagger:.1, ease:'power3.out',
-    scrollTrigger:{ trigger:'.cta-band', start:'top 82%' }
-  });
-})();
-</script>
+      replay();
+    })();
+  </script>
 </body>
 </html>
