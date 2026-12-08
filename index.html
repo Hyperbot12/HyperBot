@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <meta name="description" content="MeowBot 1.29.0 — בוט וואטסאפ לאנדרואיד עם 108 פקודות, שישה מסכי שליטה, מדיה, AI עם המפתח שלכם, הגנות קבוצה, טריגרים, שידורים ותזכורות. המנוע והסשן נשארים במכשיר.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
   <link rel="icon" href="data:,">
   <title>MeowBot 1.29.0 — בוט וואטסאפ בשליטתך</title>
   <style>
@@ -167,7 +167,10 @@
     .tab[aria-selected="true"]{background:var(--forest);color:#fff}
     .tab-panel{padding:46px 0 8px}
     .tab-panel[hidden]{display:none}
-    .panel-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:64px}
+    .panel-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(240px,320px);gap:48px;align-items:start}
+    .shot{margin:0}
+    .shot img{display:block;width:100%;height:auto;aspect-ratio:720/1408;border:7px solid #171a17;border-radius:34px;background:#171a17;box-shadow:0 24px 48px rgba(23,26,23,.18)}
+    .shot figcaption{color:var(--muted);font-size:.92rem;margin-top:12px;text-align:center}
     .panel-grid h3{font-size:clamp(2rem,4vw,3.4rem);font-weight:950}
     .panel-grid .lead{color:var(--muted);font-size:1.12rem;margin:18px 0 0}
     .feature-list{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
@@ -286,6 +289,7 @@
       .tab:nth-child(-n+3){border-top:0}
       .tab:nth-child(4){border-inline-start:0}
       .panel-grid{gap:32px}
+      .shot{max-width:340px;margin-inline:auto;width:100%}
       .capability-strip,.install-grid{grid-template-columns:1fr}
       .capability,.capability + .capability,.install-step,.install-step + .install-step{
         border-inline-start:0;padding-inline:0;
@@ -466,6 +470,7 @@
                 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>פרופילי בוט</strong><span>מעבר בין פרופילים למספרים ולשימושים שונים מהמסך הראשי.</span></div></li>
                 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>מצבי עבודה</strong><span>עצמי, מורשים או ציבורי, לפי מי שרשאי להפעיל פקודות.</span></div></li>
               </ul>
+              <figure class="shot"><img src="assets/shots-1.29.0/home.webp" alt="צילום מסך של מסך הבית ב־MeowBot 1.29.0: סטטוס מחובר, פרופילים, קיצורי דרך ופעילות" width="720" height="1408" loading="lazy" decoding="async"><figcaption>מסך הבית · MeowBot 1.29.0</figcaption></figure>
             </div>
           </div>
 
@@ -477,6 +482,7 @@
                 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>תזכורות</strong><span>חד־פעמיות או חוזרות, עם כפתורים כשצריך תגובה מהירה.</span></div></li>
                 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>שעות שקט ומצב שבת</strong><span>הבוט יודע גם מתי לא לשלוח.</span></div></li>
               </ul>
+              <figure class="shot"><img src="assets/shots-1.29.0/broadcasts.webp" alt="צילום מסך של מסך השידורים ב־MeowBot 1.29.0: תבניות מוכנות ותזכורת חדשה" width="720" height="1408" loading="lazy" decoding="async"><figcaption>מסך השידורים · MeowBot 1.29.0</figcaption></figure>
             </div>
           </div>
 
@@ -488,6 +494,7 @@
                 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>שעות וקולדאון</strong><span>חלון פעילות והמתנה בין הפעלות כדי למנוע הצפה.</span></div></li>
                 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>מילות מעקב</strong><span>התראה כשמילה חשובה מופיעה בשיחה.</span></div></li>
               </ul>
+              <figure class="shot"><img src="assets/shots-1.29.0/triggers.webp" alt="צילום מסך של מסך הטריגרים ב־MeowBot 1.29.0: חיפוש, חבילות מוכנות וטריגר שלום" width="720" height="1408" loading="lazy" decoding="async"><figcaption>מסך הטריגרים · MeowBot 1.29.0</figcaption></figure>
             </div>
           </div>
 
@@ -499,6 +506,7 @@
                 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>אנטי־מחיקה</strong><span>הודעה שנמחקה יכולה להתפרסם מחדש לפי הגדרת הקבוצה.</span></div></li>
                 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>מגבלות מדיה</strong><span>שליטה בקבצים כבדים ובמדיה של צפייה חד־פעמית לפי ההגדרות.</span></div></li>
               </ul>
+              <figure class="shot"><img src="assets/shots-1.29.0/groups.webp" alt="צילום מסך של מסך הקבוצות ב־MeowBot 1.29.0: רשימת קבוצות עם חברים והודעות" width="720" height="1408" loading="lazy" decoding="async"><figcaption>מסך הקבוצות · MeowBot 1.29.0</figcaption></figure>
             </div>
           </div>
 
@@ -510,6 +518,7 @@
                 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>הערות לאנשי קשר</strong><span>הקשר קצר ליד האדם, בלי לחפש בשיחות ישנות.</span></div></li>
                 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>חסימה ברורה</strong><span>מי שחסום לא מפעיל את הבוט.</span></div></li>
               </ul>
+              <figure class="shot"><img src="assets/shots-1.29.0/people.webp" alt="צילום מסך של מסך האנשים ב־MeowBot 1.29.0: מורשים והרשאות פקודות" width="720" height="1408" loading="lazy" decoding="async"><figcaption>מסך האנשים · MeowBot 1.29.0</figcaption></figure>
             </div>
           </div>
 
@@ -521,6 +530,7 @@
                 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>גיבוי ועדכונים</strong><span>גיבוי מוצפן בסיסמה ועדכוני APK מאומתים לפי מקור וחתימה.</span></div></li>
                 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg><div><strong>נעילת אפליקציה אופציונלית</strong><span>שכבת הגנה נוספת כשמישהו אחר מחזיק את הטלפון.</span></div></li>
               </ul>
+              <figure class="shot"><img src="assets/shots-1.29.0/settings-ai.webp" alt="צילום מסך של הגדרות MeowBot 1.29.0: מפתח Gemini ובחירת מודל AI" width="720" height="1408" loading="lazy" decoding="async"><figcaption>הגדרות ובחירת מודל AI · MeowBot 1.29.0</figcaption></figure>
             </div>
           </div>
         </div>
