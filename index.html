@@ -13,7 +13,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MeowBot — Your WhatsApp bot. No server.">
   <meta name="twitter:description" content="108 commands, broadcasts, smart triggers, group protection and call reminders — running entirely on your Android phone.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,7 +71,7 @@
       transition:transform .15s ease,box-shadow .15s ease;
     }
     .btn-download:hover{transform:translate(3px,3px);box-shadow:4px 4px 0 var(--ink)}
-    .btn-download:active{transform:translate(7px,7px);box-shadow:0 0 0 var(--ink)}
+    .btn-download:active{transform:translate(7px,7px) scale(.98);box-shadow:0 0 0 var(--ink)}
     .btn-download svg{width:26px;height:26px;flex:0 0 auto}
 
     /* ---------- hero ---------- */
@@ -84,7 +84,7 @@
     .top-line{display:flex;align-items:baseline;justify-content:space-between;gap:20px}
     .top-line .brand{font-family:"Secular One","Heebo",sans-serif;font-size:1.9rem;line-height:1}
     .top-line .issue{font-weight:800;font-size:1.15rem}
-    .rule{position:relative;height:0;border-top:3px solid var(--ink);margin-top:14px}
+    .rule{position:relative;height:0;border-top:3px solid var(--ink);margin-top:14px;transform-origin:right center}
     .rule::after{content:"";position:absolute;top:-3px;inset-inline-start:0;width:180px;border-top:7px solid var(--orange)}
     .hero-badge{margin-top:34px;transform:rotate(-2deg);font-size:clamp(1.05rem,3.6vw,1.35rem)}
     .hero h1{
@@ -137,8 +137,15 @@
     section{padding:84px 0}
     .section-head{position:relative;margin-bottom:46px}
     .section-kicker{
+      position:relative;
       display:flex;align-items:baseline;gap:16px;border-bottom:3px solid var(--ink);
       padding-bottom:14px;margin-bottom:30px;
+    }
+    /* hairline that GSAP draws in (scaleX); duplicates the border exactly, so no-JS looks identical */
+    .section-kicker::after{
+      content:"";position:absolute;bottom:-3px;right:0;left:0;height:3px;
+      background:var(--ink);pointer-events:none;
+      transform:scaleX(var(--line-scale,1));transform-origin:right center;
     }
     .section-kicker .num{font-family:"Secular One","Heebo",sans-serif;font-size:clamp(2.6rem,8vw,4.2rem);line-height:.9;color:var(--orange)}
     .section-kicker .label{font-family:"Secular One","Heebo",sans-serif;font-size:clamp(1.4rem,4.5vw,2rem)}
@@ -240,7 +247,7 @@
       transition:transform .12s ease,box-shadow .12s ease;
     }
     .chat-actions button:hover{transform:translate(2px,2px) rotate(-1deg);box-shadow:3px 3px 0 var(--ink)}
-    .chat-actions button:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--ink)}
+    .chat-actions button:active{transform:translate(5px,5px) scale(.97);box-shadow:0 0 0 var(--ink)}
 
     /* 04 install */
     .steps{list-style:none;padding:0;margin:0;border-top:2px solid var(--ink)}
@@ -302,9 +309,8 @@
     }
     .float-cta svg{width:22px;height:22px}
 
-    /* entrance motion */
-    .reveal{opacity:0;transform:translateY(22px) rotate(var(--tilt,0deg));transition:opacity .55s ease,transform .55s ease}
-    .reveal.in{opacity:1;transform:translateY(0) rotate(var(--tilt,0deg))}
+    /* entrance motion is GSAP-only: content is never hidden in CSS,
+       so no-JS / blocked-CDN / reduced-motion all show the full page */
 
     @media (min-width:981px){
       .float-cta{display:none}
@@ -342,7 +348,7 @@
     @media (prefers-reduced-motion:reduce){
       html{scroll-behavior:auto}
       *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
-      .reveal{opacity:1;transform:rotate(var(--tilt,0deg))}
+      .float-cta{transition:none}
     }
   </style>
 </head>
@@ -920,10 +926,15 @@
     </a>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script>
     (function(){
       "use strict";
       var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      /* set by initMeowMotion() when GSAP is live; null = plain, fully visible page */
+      var animatePanel = null;
+      var animateBubble = null;
 
       /* ---- tabs (02 screens) ---- */
       var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
@@ -934,6 +945,7 @@
           item.tabIndex = selected ? 0 : -1;
           document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
         });
+        if(animatePanel){ animatePanel(document.getElementById(tab.getAttribute('aria-controls'))); }
         if(focus){ tab.focus(); }
       }
       tabs.forEach(function(tab, index){
@@ -974,9 +986,12 @@
         btn.addEventListener('click', function(){
           var r = replies[btn.getAttribute('data-cmd')];
           if(!r){ return; }
-          chatBody.appendChild(bubble('me', r.me));
+          var meEl = bubble('me', r.me);
+          chatBody.appendChild(meEl);
+          if(animateBubble){ animateBubble(meEl); }
           var botEl = bubble('bot', '…');
           chatBody.appendChild(botEl);
+          if(animateBubble){ animateBubble(botEl); }
           window.setTimeout(function(){
             botEl.textContent = r.bot;
             botEl.scrollIntoView({block:'nearest', behavior: reduced ? 'auto' : 'smooth'});
@@ -987,21 +1002,184 @@
         });
       });
 
-      /* ---- reveal on scroll ---- */
-      var revealEls = document.querySelectorAll('.reveal');
-      if('IntersectionObserver' in window && !reduced){
-        var io = new IntersectionObserver(function(entries){
-          entries.forEach(function(entry){
-            if(entry.isIntersecting){
-              entry.target.classList.add('in');
-              io.unobserve(entry.target);
+      /* ---- GSAP motion layer (transform + opacity only) ----
+         If the CDN is blocked or JS is off, nothing here runs and the
+         page is simply complete and static — hiding happens only via
+         gsap.from() inside this init, never in CSS. */
+      function initMeowMotion(){
+        if(!window.gsap || !window.ScrollTrigger){ return; }
+        gsap.registerPlugin(ScrollTrigger);
+
+        var mm = gsap.matchMedia();
+        mm.add({
+          isMobile: '(max-width: 680px)',
+          isDesktop: '(min-width: 681px)',
+          reduceMotion: '(prefers-reduced-motion: reduce)'
+        }, function(context){
+          if(context.conditions.reduceMotion){ return; }
+          var mobile = context.conditions.isMobile;
+          var rise = mobile ? 26 : 44;
+
+          /* hooks used by the existing tabs + chat demo */
+          animatePanel = function(panel){
+            gsap.fromTo(panel, {opacity: 0, y: 14},
+              {opacity: 1, y: 0, duration: 0.45, ease: 'power3.out', overwrite: 'auto', clearProps: 'transform'});
+          };
+          animateBubble = function(el){
+            gsap.from(el, {
+              opacity: 0, y: 14, scale: 0.92,
+              rotation: el.classList.contains('me') ? 2 : -2,
+              duration: 0.45, ease: 'back.out(1.8)'
+            });
+          };
+
+          /* ---------- 1+2. hero entrance + proof counter ---------- */
+          var counterEl = document.querySelector('.proof strong.orange');
+          var counter = {value: 0};
+          if(counterEl){ counterEl.textContent = '0+'; }
+
+          var heroTl = gsap.timeline({defaults: {ease: 'power4.out'}});
+          heroTl
+            .from('.top-line', {opacity: 0, y: -18, duration: 0.6})
+            .from('.rule', {scaleX: 0, duration: 0.7, ease: 'power3.inOut'}, '-=0.35')
+            .from('.hero-badge', {opacity: 0, y: 20, scale: 1.35, rotation: '-=10', duration: 0.55, ease: 'back.out(1.7)'}, '-=0.3')
+            .from('.hero h1 .line', {opacity: 0, y: rise + 30, rotation: 1.5, transformOrigin: 'right center', duration: 0.9, stagger: 0.12}, '-=0.25')
+            .from('.hero-cat', {opacity: 0, y: 70, rotation: -4, scale: 0.94, transformOrigin: '50% 90%', duration: 0.85, ease: 'back.out(1.4)'}, '-=0.55')
+            .from('.hero .sticker-cmd', {opacity: 0, scale: mobile ? 1.25 : 1.45, rotation: '-=16', duration: 0.5, ease: 'back.out(2)', stagger: 0.13}, '-=0.45')
+            .from('.hero-sub', {opacity: 0, y: 26, duration: 0.7}, '-=0.25')
+            .from('.proof > div', {opacity: 0, y: 24, duration: 0.6, stagger: 0.09}, '-=0.45');
+          if(counterEl){
+            heroTl.to(counter, {
+              value: 100, duration: 1.1, ease: 'power2.out',
+              onUpdate: function(){ counterEl.textContent = Math.round(counter.value) + '+'; }
+            }, '-=0.55');
+          }
+          heroTl
+            .from('.hero .btn-download', {opacity: 0, y: 34, duration: 0.7, ease: 'back.out(1.3)'}, '-=0.75')
+            .from('.hero-foot, .toc a', {opacity: 0, y: 16, duration: 0.5, stagger: 0.05}, '-=0.4');
+
+          /* ---------- 3. gentle hero parallax (after entrance, so the
+             same properties are never fought over) ---------- */
+          heroTl.eventCallback('onComplete', function(){
+            context.add(function(){
+              var st = {trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.8, invalidateOnRefresh: true};
+              gsap.to('.hero h1', {y: mobile ? 18 : 34, ease: 'none', scrollTrigger: st});
+              gsap.to('.hero-cat', {y: mobile ? 30 : 58, rotation: 1.5, ease: 'none',
+                scrollTrigger: {trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1, invalidateOnRefresh: true}});
+              gsap.to('.hero .sticker-cmd', {y: mobile ? -16 : -34, ease: 'none',
+                scrollTrigger: {trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6, invalidateOnRefresh: true}});
+              ScrollTrigger.sort();
+              ScrollTrigger.refresh();
+            });
+          });
+
+          /* ---------- helpers: one ScrollTrigger per timeline ---------- */
+          function scrollTl(trigger, start){
+            return gsap.timeline({
+              scrollTrigger: {
+                trigger: trigger, start: start || 'top 86%',
+                toggleActions: 'play none none none', invalidateOnRefresh: true
+              }
+            });
+          }
+          function revealGroup(trigger, targets, vars, stagger){
+            if(!targets.length){ return; }
+            var from = {opacity: 0, y: rise, duration: 0.8, ease: 'power4.out', stagger: stagger || 0.1};
+            if(vars){ for(var k in vars){ from[k] = vars[k]; } }
+            scrollTl(trigger).from(targets, from);
+          }
+
+          /* ---------- 4–9. sections, triggers in DOM (top→bottom) order ---------- */
+          gsap.utils.toArray('main section').forEach(function(section){
+            var head = section.querySelector('.section-head');
+            if(head){
+              var kicker = head.querySelector('.section-kicker');
+              var headItems = head.querySelectorAll(
+                '.section-kicker .num, .section-kicker .label, .section-kicker .cat-peek, h2, .lead');
+              gsap.set(kicker, {borderBottomColor: 'transparent', '--line-scale': 0});
+              scrollTl(head, 'top 85%')
+                .to(kicker, {'--line-scale': 1, duration: 0.8, ease: 'power3.inOut'}, 0)
+                .from(headItems, {opacity: 0, y: rise, duration: 0.8, ease: 'power4.out', stagger: 0.09}, 0.05);
+            }
+
+            /* 01 powers / 04 install steps / FAQ — staggered rows */
+            var rows = section.querySelectorAll('.power-row, .steps li, .faq-list details');
+            if(rows.length){
+              var rowTl = scrollTl(rows[0].parentNode);
+              rowTl.from(rows, {opacity: 0, y: rise, duration: 0.75, ease: 'power4.out', stagger: 0.12});
+              var rowStickers = section.querySelectorAll('.power-row .sticker');
+              if(rowStickers.length){
+                rowTl.from(rowStickers,
+                  {scale: 0.55, rotation: '-=14', duration: 0.5, ease: 'back.out(2)', stagger: 0.12}, 0.25);
+              }
+            }
+
+            /* 02 screens — tabs, panel text, screenshots, video */
+            var tabList = section.querySelector('.tab-list');
+            if(tabList){
+              scrollTl(tabList)
+                .from(tabList, {opacity: 0, y: rise, duration: 0.7, ease: 'power4.out'})
+                .from(section.querySelectorAll('.panel-grid > div:first-child'),
+                  {opacity: 0, x: mobile ? 0 : 34, y: mobile ? rise : 0, duration: 0.8, ease: 'power4.out'}, 0.1)
+                .from(section.querySelectorAll('.shot'),
+                  {opacity: 0, y: rise + 16, rotation: 2, scale: 0.96, duration: 0.85, ease: 'power4.out'}, 0.15);
+            }
+            var videoStrip = section.querySelector('.video-strip');
+            if(videoStrip){
+              revealGroup(videoStrip, Array.prototype.slice.call(videoStrip.children), null, 0.14);
+            }
+
+            /* 03 commands — categories, sticker chips, chat demo */
+            var cmdCats = section.querySelectorAll('.cmd-cat');
+            if(cmdCats.length){
+              var cmdTl = scrollTl(cmdCats[0].parentNode);
+              cmdTl.from(cmdCats, {opacity: 0, y: rise, duration: 0.75, ease: 'power4.out', stagger: 0.12})
+                .from(section.querySelectorAll('.chip-row .sticker'),
+                  {opacity: 0, scale: 0.5, rotation: '-=16', duration: 0.5, ease: 'back.out(2.2)', stagger: 0.07}, 0.3);
+            }
+            var chatDemo = section.querySelector('.chat-demo');
+            if(chatDemo){
+              revealGroup(chatDemo, [chatDemo], {y: rise + 10, scale: 0.98, duration: 0.85}, 0);
+            }
+
+            /* install CTA */
+            var installCta = section.querySelector('.install-cta');
+            if(installCta){
+              revealGroup(installCta, Array.prototype.slice.call(installCta.children), null, 0.12);
+            }
+
+            /* final — headline, sleeping cat, CTA; then the cat breathes
+               (the Z letters live inside the SVG symbol, so breathing only) */
+            if(section.classList.contains('final')){
+              scrollTl(section, 'top 80%')
+                .from(section.querySelector('h2'),
+                  {opacity: 0, y: rise + 14, rotation: 1, transformOrigin: 'right center', duration: 0.9, ease: 'power4.out'})
+                .from(section.querySelector('.cat-sleep'),
+                  {opacity: 0, y: 36, duration: 0.85, ease: 'power4.out'}, '-=0.5')
+                .from(section.querySelector('.final-row p'),
+                  {opacity: 0, y: 26, duration: 0.7, ease: 'power4.out'}, '-=0.55')
+                .from([section.querySelector('.btn-download'), section.querySelector('small')],
+                  {opacity: 0, y: 30, duration: 0.7, ease: 'back.out(1.3)', stagger: 0.1}, '-=0.35');
+              gsap.to('.cat-sleep svg', {
+                y: -5, scale: 1.018, transformOrigin: '50% 85%',
+                duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1,
+                scrollTrigger: {trigger: section, start: 'top 95%', toggleActions: 'play pause resume pause', invalidateOnRefresh: true}
+              });
             }
           });
-        }, {threshold: 0.12});
-        Array.prototype.forEach.call(revealEls, function(el){ io.observe(el); });
-      }else{
-        Array.prototype.forEach.call(revealEls, function(el){ el.classList.add('in'); });
+
+          return function(){
+            animatePanel = null;
+            animateBubble = null;
+            if(counterEl){ counterEl.textContent = '100+'; }
+          };
+        });
+
+        if(document.fonts && document.fonts.ready){
+          document.fonts.ready.then(function(){ ScrollTrigger.refresh(); });
+        }
       }
+      initMeowMotion();
 
       /* ---- floating download (mobile, after hero, hidden at final) ---- */
       var floatCta = document.getElementById('floatCta');
